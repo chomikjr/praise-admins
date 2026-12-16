@@ -113,6 +113,21 @@ aside h2:first-child{margin-top:0}
 #dlg p{margin:0 0 14px}
 #dlg button{min-height:44px;padding:0 18px;margin:0 4px;border-radius:10px;border:2px solid #fff;background:none}
 #dlg #yes{background:#d23c2c;border-color:#d23c2c}
+#bird-menu{position:fixed;inset:0;z-index:25;display:none;place-items:center;background:rgb(0 0 0/.65);padding:12px}
+#bird-menu.on{display:grid}
+#bird-menu form{background:#0d1d4a;border:3px solid var(--gold);border-radius:16px;padding:18px;width:min(560px,100%);max-height:92dvh;overflow:auto}
+#bird-menu h2{font:400 26px/1.1 Bungee,Impact,sans-serif;color:var(--gold);margin:0 0 4px}
+#bird-menu h3{font-size:15px;margin:16px 0 8px;color:var(--gold)}
+#bird-menu p{margin:0 0 6px;color:var(--muted);font-size:14px}
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px}
+.bm-grid label{display:grid;gap:3px;font-size:13px;color:var(--muted)}
+.bm-grid input{font:16px Rubik,system-ui,sans-serif;min-height:40px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:#081236;color:#fff;width:100%}
+.bm-ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 12px}
+.bm-ups label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px}
+.bm-ups input{width:18px;height:18px;accent-color:#ffd23f}
+.bm-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.bm-row button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #fff;background:none}
+.bm-row button[type=submit]{background:var(--gold);color:#0a2a6b;border-color:var(--gold);font-weight:800}
 #cur{position:fixed;left:0;top:0;z-index:30;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;display:none;filter:drop-shadow(0 0 4px rgb(0 0 0/.8)) drop-shadow(0 0 6px #5aa0ff)}
 #cur svg{display:block;width:100%;height:100%}
 #cur path{fill:none;stroke:#fff;stroke-width:9;stroke-linejoin:round}
@@ -123,6 +138,25 @@ aside h2:first-child{margin-top:0}
 <button id="calm" type="button">Calm down</button>
 <button id="lucky" type="button" aria-label="Golden star bonus"><svg viewBox="-50 -50 100 100"><path d="M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z"/></svg></button>
 <div id="toast" role="status"></div>
+<div id="bird-menu" role="dialog" aria-modal="true" aria-labelledby="bmTitle"><form id="bmForm">
+  <h2 id="bmTitle">Bird mode</h2>
+  <p>Secret menu. Set anything, then press Apply.</p>
+  <h3>Mazel and stats</h3>
+  <div class="bm-grid">
+    <label>Mazel<input id="bm-m" type="number" min="0" step="any"></label>
+    <label>Extra mazel per second<input id="bm-bonus" type="number" min="0" step="any"></label>
+    <label>All-time mazel<input id="bm-total" type="number" min="0" step="any"></label>
+    <label>Praises (all-time)<input id="bm-clicks" type="number" min="0" step="1"></label>
+    <label>Golden stars caught<input id="bm-gold" type="number" min="0" step="1"></label>
+  </div>
+  <p id="bm-rate"></p>
+  <h3>Helpers owned</h3>
+  <div class="bm-grid" id="bm-b"></div>
+  <h3>Upgrades</h3>
+  <div class="bm-row" style="margin:0 0 8px"><button type="button" id="bm-all">Check all</button><button type="button" id="bm-none">Uncheck all</button></div>
+  <div class="bm-ups" id="bm-u"></div>
+  <div class="bm-row"><button type="submit">Apply</button><button type="button" id="bm-close">Close</button></div>
+</form></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgText"><div><p id="dlgText">Reset everything? Your mazel, helpers and upgrades will be gone.</p><button id="yes" type="button">Reset</button><button id="no" type="button">Keep playing</button></div></div>
 <div id="cur" aria-hidden="true"><svg viewBox="-50 -50 100 100"><path d="M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z"/></svg></div>
 <audio id="song" src="song.mp3" loop preload="auto"></audio>
@@ -165,7 +199,7 @@ const UBY=Object.fromEntries(U.map(u=>[u.id,u]));
 
 // ---- state
 const KEY='praiseAdminsClicker1';
-const fresh=()=>({m:0,total:0,clicks:0,gold:0,b:B.map(()=>0),u:[],t:Date.now()});
+const fresh=()=>({m:0,total:0,clicks:0,gold:0,bonus:0,b:B.map(()=>0),u:[],t:Date.now()});
 let s=fresh();
 try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&Array.isArray(raw.b)){s={...fresh(),...raw};s.b=B.map((_,i)=>+raw.b[i]||0);s.u=(raw.u||[]).filter(id=>UBY[id])}}catch(e){}
 const save=()=>{s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -173,7 +207,7 @@ const save=()=>{s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}c
 let frenzy=0,frenzyEnd=0;
 const has=id=>s.u.includes(id);
 const count=k=>s.u.filter(id=>UBY[id].k===k).length;
-const pps=()=>B.reduce((a,b,i)=>a+s.b[i]*b.p*2**count('b'+i),0)*(Date.now()<frenzyEnd?7:1);
+const pps=()=>(B.reduce((a,b,i)=>a+s.b[i]*b.p*2**count('b'+i),0)+(+s.bonus||0))*(Date.now()<frenzyEnd?7:1);
 const perClick=()=>(2**count('click')+(has('mazeltov')?0.03*pps():0))*(Date.now()<frenzyEnd?2:1);
 const cost=i=>Math.ceil(B[i].c*1.15**s.b[i]);
 function fmt(n){
@@ -259,6 +293,38 @@ setTimeout(showLucky,25000);
 // ---- toast, reset
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 $('reset').onclick=()=>{$('dlg').classList.add('on');$('no').focus()};
+
+// ---- secret "Bird" menu: type B-I-R-D anywhere (not in a text box)
+const BM=$('bird-menu');
+$('bm-b').innerHTML=B.map((b,i)=>`<label>${b.n}<input type="number" min="0" step="1" data-b="${i}"></label>`).join('');
+$('bm-u').innerHTML=U.map(u=>`<label><input type="checkbox" data-u="${u.id}">${u.n}</label>`).join('');
+function openBird(){
+  $('bm-m').value=Math.floor(s.m);$('bm-bonus').value=+s.bonus||0;$('bm-total').value=Math.floor(s.total);$('bm-clicks').value=s.clicks;$('bm-gold').value=s.gold;
+  $('bm-b').querySelectorAll('input').forEach(el=>el.value=s.b[+el.dataset.b]);
+  $('bm-u').querySelectorAll('input').forEach(el=>el.checked=has(el.dataset.u));
+  $('bm-rate').textContent=`Right now: ${fmt(pps())} per second, ${fmt(perClick())} per praise.`;
+  BM.classList.add('on');$('bm-m').focus();
+}
+const num=(id,int)=>{const v=Math.max(0,parseFloat($(id).value)||0);return int?Math.floor(v):v};
+$('bmForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  s.m=num('bm-m');s.bonus=num('bm-bonus');s.clicks=num('bm-clicks',1);s.gold=num('bm-gold',1);
+  s.total=Math.max(num('bm-total'),s.m);
+  $('bm-b').querySelectorAll('input').forEach(el=>s.b[+el.dataset.b]=Math.max(0,Math.floor(+el.value||0)));
+  s.u=[...$('bm-u').querySelectorAll('input:checked')].map(el=>el.dataset.u);
+  upKey='';update();save();BM.classList.remove('on');toast('Bird mode applied');
+});
+$('bm-all').onclick=()=>$('bm-u').querySelectorAll('input').forEach(el=>el.checked=true);
+$('bm-none').onclick=()=>$('bm-u').querySelectorAll('input').forEach(el=>el.checked=false);
+$('bm-close').onclick=()=>BM.classList.remove('on');
+let typed='';
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&BM.classList.contains('on')){BM.classList.remove('on');return}
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.key.length!==1)return;
+  typed=(typed+e.key.toLowerCase()).slice(-4);
+  if(typed==='bird'){typed='';openBird()}
+});
 $('no').onclick=()=>$('dlg').classList.remove('on');
 $('yes').onclick=()=>{s=fresh();frenzyEnd=0;save();$('dlg').classList.remove('on');update();toast('Fresh start')};
 
