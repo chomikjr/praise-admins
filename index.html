@@ -47,7 +47,7 @@ body.usa #usaChip{display:block}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".7" stop-color="#d9a014"/><stop offset="1" stop-color="#fff0a0"/></linearGradient></defs></svg>
 <div id="spin3d" aria-hidden="true"><div class="s3" id="s3"></div></div>
-<img id="bird" src="bird.jpg" alt="">
+<img id="bird" src="netanyahu.gif" alt="">
 
 <style>
 .app{position:relative;z-index:3;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 360px}
@@ -591,8 +591,8 @@ addEventListener('keydown',e=>{
   if(e.key.length!==1)return;
   typed=(typed+e.key.toLowerCase()).slice(-8);
   if(typed.endsWith('bird')){typed='';s.secret++;openBird()}
-  else if(typed.endsWith('america')){typed='';s.secret++;if(usaOn){usaEnd=0;s.usaEnd=0;setUSA(false);toast('Back to normal')}else{usaEnd=Date.now()+300000;s.usaEnd=usaEnd;setUSA(true);toast('USA MODE! 5 minutes of freedom')}save()}
-  else if(typed.endsWith('mazeltov')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
+  else if(typed.endsWith('netanyahu')){typed='';s.secret++;if(usaOn){usaEnd=0;s.usaEnd=0;setUSA(false);toast('Back to normal')}else{usaEnd=Date.now()+300000;s.usaEnd=usaEnd;setUSA(true);toast('USA MODE! 5 minutes of freedom')}save()}
+  else if(typed.endsWith('israel')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
 });
 
 // ---- 3D stage: every helper you own shows up on the round table
@@ -812,7 +812,7 @@ const Stage=(()=>{
   function setTheme(on){
     usa=on;
     const go=()=>{slots.forEach(list=>{while(list.length)world.remove(list.pop())});loaded=false;sync();boom(0,2,0,40,3,on?0:.1);flash=1;shake=.6;spinBoost=3};
-    if(on){makeFlags();loadTex('flag.png',tx=>{flagTex=tx;go()});showBirdTex('eagle.png')}else{go();showBirdTex($('bird').getAttribute('src'))}
+    if(on){makeFlags();loadTex('flag.png',tx=>{flagTex=tx;go()});showBirdTex('eagle.jpeg')}else{go();showBirdTex($('bird').getAttribute('src'))}
   }
   return{sync,setTheme,hop(){hopAt=clock},burst(){hopAt=clock;spinBoost=2.5;boom(0,2.5,0,14,.9);flash=.8}};
 })();
@@ -854,7 +854,7 @@ function setUSA(on){
   document.querySelectorAll('#praise path,#cur path,#lucky path').forEach(p=>p.setAttribute('d',SHAPE));
   document.querySelector('.lbl').textContent=on?'★ FREEDOM':'✡ MAZEL';
   items.forEach((el,i)=>{const b=B[i],u=USA_B[b.id];el.querySelector('.nm').textContent=on?u[0]:b.n;el.querySelector('.dsc').textContent=on?u[1]:b.d;el.querySelector('.ico svg').innerHTML=on?u[2]:ICON[b.id]});
-  $('bird').src=on?'eagle.png':'bird.jpg';
+  $('bird').src=on?'eagle.jpeg':'netanyahu.gif';
   upKey='';REF.forEach(r=>r.c._t=null);update();news();
   Stage.setTheme(on);usaMusic(on);
 }
