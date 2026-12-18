@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Praise admins</title>
-<meta name="claude:search" content="A Jewish-holiday-themed clicker game: press Praise to earn mazel (luck) for a test, then spend it on helpers like dreidels, challah bakers, latke fryers, klezmer bands, hora circles and menorahs that earn mazel every second, plus one-time upgrades. Golden stars float by for bonuses. Spinning Stars of David, rainbow title, a laser-eyed parakeet that rises up and a spinning 3D gold star in party mode. Idle game, incremental game like Cookie Clicker.">
+<meta name="claude:search" content="A Jewish and Israel themed clicker game: press Praise to earn mazel (luck) for a test, build combos and land lucky praises, then spend mazel on helpers from dreidels, challah bakers and falafel stands to kibbutz orchards, Dead Sea floats and Tel Aviv beach parties. Upgrades, trophies, golden star bonuses, a news ticker and an L'chaim prestige reset that earns permanent chai boosts. Idle incremental game like Cookie Clicker with spinning Stars of David and a laser-eyed parakeet.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".7" stop-color="#d9a014"/><stop offset="1" stop-color="#fff0a0"/></linearGradient></defs></svg>
 <div id="spin3d" aria-hidden="true"><div class="s3" id="s3"></div></div>
-<img id="bird" src="netanyahu.gif" alt="">
+<img id="bird" src="bird.jpg" alt="">
 <div id="stars" aria-hidden="true"></div>
 
 <style>
@@ -61,8 +61,9 @@ h1{margin:0;font:400 clamp(30px,6vw,76px)/1.05 Bungee,Impact,sans-serif;max-widt
 <div class="app">
 <main>
   <h1>Praise admins for luck on test</h1>
+  <p id="ticker" aria-live="off"></p>
   <div class="bank"><b id="mz">0</b><span>✡ mazel</span><small id="rate">0 per second</small></div>
-  <button id="praise" type="button">Praise</button>
+  <div class="pwrap"><button id="praise" type="button">Praise</button><span id="combo" aria-hidden="true"></span></div>
   <p id="hint">Tap anywhere to start the music</p>
 </main>
 
@@ -78,6 +79,11 @@ aside h2:first-child{margin-top:0}
 .up .c{color:var(--gold);font-weight:800;font-size:13px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:2px solid var(--line);background:rgb(255 255 255/.06)}
 .item[hidden]{display:none}
+.buybar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center}
+.buybar button{min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--line);background:rgb(255 255 255/.06);font-weight:800;font-size:14px}
+.buybar button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0a2a6b}
+.buybar input{width:76px;min-height:36px;padding:0 8px;border-radius:8px;border:2px solid var(--gold);background:#081236;color:#fff;font:16px Rubik,system-ui,sans-serif}
+.buybar input[hidden]{display:none}
 .item b{font-size:16px}
 .item small{grid-column:1;color:var(--muted);font-size:13px}
 .item .c{grid-column:1;color:var(--gold);font-weight:800;font-size:14px}
@@ -85,15 +91,60 @@ aside h2:first-child{margin-top:0}
 .item:not(:disabled):hover,.up:not(:disabled):hover{border-color:#fff;background:rgb(255 255 255/.14)}
 .item:disabled,.up:disabled{opacity:.45;cursor:not-allowed}
 .stats{margin-top:14px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.stats button{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;color:var(--muted)}
+.stats button{background:none;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;color:var(--muted)}
+#ticker{margin:-6px 0 0;max-width:34ch;min-height:2.8em;font-size:15px;font-style:italic;color:#e8eeff;text-shadow:0 1px 4px #000;opacity:0}
+#ticker.in{animation:tick 9s ease forwards}
+@keyframes tick{0%{opacity:0;transform:translateY(6px)}6%,90%{opacity:1;transform:none}100%{opacity:0}}
+.pwrap{position:relative}
+#combo{position:absolute;left:50%;top:100%;transform:translate(-50%,8px);white-space:nowrap;font:400 18px Bungee,Impact,sans-serif;color:#ff8a3d;text-shadow:0 2px 0 #000;opacity:0;transition:opacity .2s}
+#combo.on{opacity:1}
+.plus.crit{font-size:clamp(26px,5vw,44px);color:#fff;text-shadow:0 3px 0 #d23c2c,0 0 18px #ffd23f}
+.tabs{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:-14px;z-index:1;background:var(--panel);padding:4px 0}
+.tab{flex:1;min-height:40px;border-radius:10px;border:2px solid var(--line);background:none;font-weight:800;font-size:14px}
+.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#0a2a6b}
+.tab.ready:not([aria-selected=true]){border-color:var(--gold);animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 12px var(--gold)}}
+.panel[hidden]{display:none}
+.note{color:var(--muted);font-size:14px;margin:0 0 10px}
+.note b{color:#fff}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ach{padding:8px 10px;border-radius:10px;border:2px dashed var(--line);opacity:.55}
+.ach.got{opacity:1;border:2px solid var(--gold);background:rgb(255 210 63/.1)}
+.ach b{display:block;font-size:14px}
+.ach small{display:block;color:var(--muted);font-size:12px}
+.chaibox{display:grid;justify-items:center;padding:14px;border-radius:14px;background:rgb(255 210 63/.1);border:2px solid var(--gold);margin-bottom:10px}
+.chaibox b{font:400 48px/1 Bungee,Impact,sans-serif;color:var(--gold)}
+.chaibox small{color:var(--muted)}
+#celebrate{width:100%;min-height:52px;border-radius:12px;border:3px solid #fff;background:var(--gold);color:#0a2a6b;font:400 20px Bungee,Impact,sans-serif}
+#celebrate:disabled{opacity:.4;cursor:not-allowed}
+#trophy{position:fixed;right:16px;bottom:16px;z-index:12;display:grid;gap:2px;max-width:300px;padding:12px 16px;border-radius:14px;background:#0d1d4a;border:3px solid var(--gold);box-shadow:0 10px 30px rgb(0 0 0/.5);transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.3,1.2);pointer-events:none}
+#trophy.on{transform:none}
+#trophy span{font-size:12px;color:var(--gold);font-weight:800}
+#trophy small{color:var(--muted);font-size:13px}
+@media(max-width:800px){#trophy{right:auto;left:50%;bottom:auto;top:12px;transform:translate(-50%,-160%)}#trophy.on{transform:translate(-50%,0)}#ticker{font-size:13px;min-height:2.6em}}
 @media(max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 44dvh}main{gap:10px;padding:56px 14px 10px}aside{border-left:0;border-top:2px solid var(--line)}.bank{padding:6px 16px}#praise{padding:14px 40px}}
 </style>
-<aside aria-label="Shop">
-  <h2>Upgrades</h2>
-  <div class="ups" id="ups"></div>
-  <h2>Helpers</h2>
-  <div id="bld"></div>
-  <div class="stats"><span id="stats"></span><button id="reset" type="button">Reset game</button></div>
+<aside aria-label="Game panel">
+  <div class="tabs" role="tablist"><button class="tab" type="button" role="tab" data-p="p-shop" aria-selected="true">Shop</button><button class="tab" type="button" role="tab" data-p="p-ach" aria-selected="false" id="tabAch">Trophies</button><button class="tab" type="button" role="tab" data-p="p-chai" aria-selected="false" id="tabChai">L'chaim</button></div>
+  <div class="panel" id="p-shop">
+    <h2>Upgrades</h2>
+    <div class="ups" id="ups"></div>
+    <h2>Helpers</h2>
+    <div class="buybar" id="buybar" role="group" aria-label="How many to buy"><button type="button" data-n="1" aria-pressed="true">×1</button><button type="button" data-n="5" aria-pressed="false">×5</button><button type="button" data-n="10" aria-pressed="false">×10</button><button type="button" data-n="15" aria-pressed="false">×15</button><button type="button" data-n="max" aria-pressed="false">Max</button><button type="button" data-n="custom" aria-pressed="false">Custom</button><input id="buyCustom" type="number" min="1" step="1" value="25" aria-label="Custom amount" hidden></div>
+    <div id="bld"></div>
+  </div>
+  <div class="panel" id="p-ach" hidden>
+    <p class="note">Every trophy gives +1% to everything, forever.</p>
+    <div class="achs" id="achGrid"></div>
+  </div>
+  <div class="panel" id="p-chai" hidden>
+    <h2>Celebrate</h2>
+    <p class="note">Throw a big celebration to start over with <b>chai</b>. Chai means "life", and each one permanently boosts all your mazel by +18%. You earn more chai the more mazel you have made all-time. Trophies and chai are kept; mazel, helpers and upgrades reset.</p>
+    <div class="chaibox"><span>You have</span><b id="chaiNow">0</b><span>chai</span><small id="chaiBonus"></small></div>
+    <p id="chaiNext" class="note"></p>
+    <button id="celebrate" type="button">L'chaim! Celebrate</button>
+  </div>
+  <div class="stats"><span id="stats"></span><button id="sfx" type="button">Sound effects: on</button><button id="reset" type="button">Reset game</button></div>
 </aside>
 </div>
 
@@ -138,6 +189,7 @@ aside h2:first-child{margin-top:0}
 <button id="calm" type="button">Calm down</button>
 <button id="lucky" type="button" aria-label="Golden star bonus"><svg viewBox="-50 -50 100 100"><path d="M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z"/></svg></button>
 <div id="toast" role="status"></div>
+<div id="trophy" role="status"><span>Trophy unlocked</span><b></b><small></small></div>
 <div id="bird-menu" role="dialog" aria-modal="true" aria-labelledby="bmTitle"><form id="bmForm">
   <h2 id="bmTitle">Bird mode</h2>
   <p>Secret menu. Set anything, then press Apply.</p>
@@ -148,6 +200,7 @@ aside h2:first-child{margin-top:0}
     <label>All-time mazel<input id="bm-total" type="number" min="0" step="any"></label>
     <label>Praises (all-time)<input id="bm-clicks" type="number" min="0" step="1"></label>
     <label>Golden stars caught<input id="bm-gold" type="number" min="0" step="1"></label>
+    <label>Chai<input id="bm-chai" type="number" min="0" step="1"></label>
   </div>
   <p id="bm-rate"></p>
   <h3>Helpers owned</h3>
@@ -167,6 +220,7 @@ const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HEX='M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z';
 const COLORS=['#ffffff','#9cc8ff','#ffd23f','#5aa0ff'];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---- decoration: spinning stars + 3D gold star
 $('stars').innerHTML=Array.from({length:26},()=>{
@@ -177,71 +231,186 @@ $('s3').innerHTML=Array.from({length:12},(_,k)=>`<svg viewBox="-50 -50 100 100" 
 
 // ---- game data
 const B=[
-  {n:'Dreidel',d:'Spins up a little luck',c:15,p:0.1},
-  {n:'Challah baker',d:'Fresh braided loaves, fresh luck',c:100,p:1},
-  {n:'Latke fryer',d:'Crispy, golden and lucky',c:1100,p:8},
-  {n:'Klezmer band',d:'Clarinet solos lift the room',c:12000,p:47},
-  {n:'Hora circle',d:'Everyone up on the chairs',c:130000,p:260},
-  {n:'Menorah',d:'Eight nights of glow',c:1.4e6,p:1400},
-  {n:'Purim carnival',d:'Costumes, games and hamantaschen',c:2e7,p:7800},
-  {n:'Mitzvah party',d:'The DJ never stops',c:3.3e8,p:44000},
+  {id:'dreidel',n:'Dreidel',d:'Spins up a little luck',c:15,p:0.1,up:['Golden dreidel','Dreidel tournament','Spinning champion']},
+  {id:'challah',n:'Challah baker',d:'Fresh braided loaves, fresh luck',c:100,p:1,up:['Sesame seeds','Six-strand braid','Bakery on every block']},
+  {id:'latke',n:'Latke fryer',d:'Crispy, golden and lucky',c:1100,p:8,up:['Applesauce on the side','Sour cream too','Latke mountain']},
+  {id:'falafel',n:'Falafel stand',d:'Hot pita, extra luck',c:12000,p:47,up:['Extra tahini','Pickles on top','Falafel empire']},
+  {id:'klezmer',n:'Klezmer band',d:'Clarinet solos lift the room',c:130000,p:260,up:['Louder clarinet','Fiddle solo','World tour']},
+  {id:'shuk',n:'Shuk stall',d:'Spices, dates and good fortune',c:1.4e6,p:1400,up:['Spice pyramids','Fresh pomegranates','Shuk by night']},
+  {id:'hora',n:'Hora circle',d:'Everyone up on the chairs',c:2e7,p:7800,up:['Faster tempo','Chairs in the air','Hora marathon']},
+  {id:'kibbutz',n:'Kibbutz orchard',d:'Rows of oranges, rows of luck',c:3.3e8,p:44000,up:['Orange grove','Date palms','Harvest festival']},
+  {id:'menorah',n:'Menorah',d:'Eight nights of glow',c:5.1e9,p:260000,up:['Brighter candles','Window display','Menorah on every roof']},
+  {id:'purim',n:'Purim carnival',d:'Costumes, games and hamantaschen',c:7.5e10,p:1.6e6,up:['Better costumes','Ring toss prizes','Megillah stage show']},
+  {id:'deadsea',n:'Dead Sea float',d:'Too salty to sink, too lucky to lose',c:1e12,p:1e7,up:['Mud masks','Salt crystals','Floating forever']},
+  {id:'beach',n:'Tel Aviv beach party',d:'Sunset, sand and a DJ',c:1.4e13,p:6.5e7,up:['Sunset DJ','Beach volleyball','Boardwalk festival']},
+  {id:'mitzvah',n:'Mitzvah party',pl:'Mitzvah parties',d:'The DJ never stops',c:1.7e14,p:4.3e8,up:['Fog machine','Light-up dance floor','Party of the year']},
 ];
-const DOUBLE=[['Golden dreidel','Dreidel tournament','Spinning champion'],['Sesame seeds','Six-strand braid','Bakery on every block'],['Applesauce on the side','Sour cream too','Latke mountain'],['Louder clarinet','Fiddle solo','World tour'],['Faster tempo','Chairs in the air','Hora marathon'],['Brighter candles','Window display','Menorah on every roof'],['Better costumes','Ring toss prizes','Megillah stage show'],['Fog machine','Light-up dance floor','Party of the year']];
+const BI=Object.fromEntries(B.map((b,i)=>[b.id,i]));
 const U=[
   {id:'shofar',n:'Shofar blast',d:'Praise earns 2×',c:100,req:s=>s.clicks>=15,k:'click'},
   {id:'sufganiyot',n:'Sufganiyot break',d:'Praise earns 2×',c:1500,req:s=>s.clicks>=120,k:'click'},
   {id:'hamantaschen',n:'Hamantaschen fuel',d:'Praise earns 2×',c:40000,req:s=>s.clicks>=500,k:'click'},
+  {id:'rugelach',n:'Rugelach tray',d:'Praise earns 2×',c:2e6,req:s=>s.clicks>=1500,k:'click'},
   {id:'mazeltov',n:'Mazel tov!',d:'Each praise also earns 3% of your per-second',c:120000,req:s=>s.total>=60000,k:'pct'},
   {id:'kiddush',n:'Kiddush cup',d:'Golden stars show up twice as often',c:250000,req:s=>s.gold>=3,k:'gold'},
+  {id:'rhythm',n:'Hora rhythm',d:'Combo can climb to 3× instead of 2×',c:50000,req:s=>s.maxCombo>=25,k:'combo'},
+  {id:'pomegranate',n:'Pomegranate seeds',d:'Lucky praises happen twice as often',c:200000,req:s=>s.crits>=5,k:'crit'},
 ];
-B.forEach((b,i)=>[10,25,50].forEach((need,j)=>U.push({id:`b${i}x${need}`,n:DOUBLE[i][j],d:`${b.n}s earn 2×`,c:Math.round(b.c*10*[1,8,60][j]),req:s=>s.b[i]>=need,k:'b'+i})));
+B.forEach(b=>[10,25,50].forEach((need,j)=>U.push({id:`${b.id}x${need}`,n:b.up[j],d:`${b.pl||b.n+'s'} earn 2×`,c:Math.round(b.c*10*[1,8,60][j]),req:s=>own(b.id)>=need,k:'b:'+b.id})));
 const UBY=Object.fromEntries(U.map(u=>[u.id,u]));
 
-// ---- state
-const KEY='praiseAdminsClicker1';
-const fresh=()=>({m:0,total:0,clicks:0,gold:0,bonus:0,b:B.map(()=>0),u:[],t:Date.now()});
+// achievements: each one is +1% to everything
+const A=[
+  ...[[1,'First praise'],[100,'Warming up'],[1000,'Praise machine'],[10000,'Legendary praiser']].map(([v,n])=>({id:'c'+v,n,d:`Praise ${v.toLocaleString()} time${v>1?'s':''}`,t:s=>s.clicks>=v})),
+  ...[[1e3,'A little mazel'],[1e6,'Mazel millionaire'],[1e9,'Mazel billionaire'],[1e12,'Too much mazel'],[1e15,'Mazel beyond counting']].map(([v,n])=>({id:'t'+v,n,d:`Earn ${fmtS(v)} mazel all-time`,t:s=>s.total>=v})),
+  ...[[10,'Small crew'],[100,'Big family'],[500,'Whole neighborhood'],[1500,'Entire country']].map(([v,n])=>({id:'h'+v,n,d:`Own ${v} helpers in total`,t:s=>helpers()>=v})),
+  ...B.map(b=>({id:'o'+b.id,n:`First ${b.n.toLowerCase()}`,d:`Own a ${b.n.toLowerCase()}`,t:()=>own(b.id)>=1})),
+  ...B.map(b=>({id:'f'+b.id,n:`${b.n} superfan`,d:`Own 50 ${(b.pl||b.n+'s').toLowerCase()}`,t:()=>own(b.id)>=50})),
+  {id:'g1',n:'Shiny!',d:'Catch a golden star',t:s=>s.gold>=1},
+  {id:'g10',n:'Star catcher',d:'Catch 10 golden stars',t:s=>s.gold>=10},
+  {id:'g50',n:'Star collector',d:'Catch 50 golden stars',t:s=>s.gold>=50},
+  {id:'fz',n:'Frenzy!',d:'Start a mazel frenzy',t:s=>s.frenzies>=1},
+  {id:'k1',n:'Mazel tov moment',d:'Land a lucky praise',t:s=>s.crits>=1},
+  {id:'k25',n:'Lucky streak',d:'Land 25 lucky praises',t:s=>s.crits>=25},
+  {id:'cb25',n:'On a roll',d:'Reach a 25-praise combo',t:s=>s.maxCombo>=25},
+  {id:'cb75',n:'Unstoppable',d:'Reach a 75-praise combo',t:s=>s.maxCombo>=75},
+  {id:'u10',n:'Shopper',d:'Buy 10 upgrades',t:s=>s.u.length>=10},
+  {id:'u30',n:'Big spender',d:'Buy 30 upgrades',t:s=>s.u.length>=30},
+  {id:'l1',n:"L'chaim!",d:'Celebrate for the first time',t:s=>s.celebrations>=1},
+  {id:'l5',n:'Party regular',d:'Celebrate 5 times',t:s=>s.celebrations>=5},
+  {id:'ch18',n:'Chai life',d:'Have 18 chai',t:s=>s.chai>=18},
+  {id:'ch36',n:'Double chai',d:'Have 36 chai',t:s=>s.chai>=36},
+  {id:'sw',n:'Secret word',d:'Find a secret word',t:s=>s.secret>=1},
+];
+const ABY=Object.fromEntries(A.map(a=>[a.id,a]));
+
+// ---- state (saves by helper id, so adding helpers never breaks old saves)
+const KEY='praiseAdminsClicker2',OLD='praiseAdminsClicker1';
+const OLD_ORDER=['dreidel','challah','latke','klezmer','hora','menorah','purim','mitzvah'];
+const fresh=()=>({m:0,total:0,clicks:0,gold:0,bonus:0,chai:0,celebrations:0,frenzies:0,crits:0,maxCombo:0,secret:0,inf:false,b:{},u:[],ach:[],t:Date.now()});
 let s=fresh();
-try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&Array.isArray(raw.b)){s={...fresh(),...raw};s.b=B.map((_,i)=>+raw.b[i]||0);s.u=(raw.u||[]).filter(id=>UBY[id])}}catch(e){}
+function load(){
+  try{
+    let raw=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!raw){const old=JSON.parse(localStorage.getItem(OLD)||'null');
+      if(old&&Array.isArray(old.b)){raw={...old,b:{},u:[]};OLD_ORDER.forEach((id,i)=>raw.b[id]=+old.b[i]||0);
+        raw.u=(old.u||[]).map(id=>{const m=/^b(\d+)x(\d+)$/.exec(id);return m?`${OLD_ORDER[+m[1]]}x${m[2]}`:id})}}
+    if(raw&&typeof raw==='object'){
+      s={...fresh(),...raw};s.b={};for(const b of B)s.b[b.id]=Math.max(0,Math.floor(+(raw.b||{})[b.id]||0));
+      s.u=(Array.isArray(raw.u)?raw.u:[]).filter(id=>UBY[id]);s.ach=(Array.isArray(raw.ach)?raw.ach:[]).filter(id=>ABY[id]);
+      s.m=s.inf?Infinity:Math.max(0,+raw.m||0);s.total=Math.max(0,+raw.total||0);
+      for(const k of['clicks','gold','bonus','chai','celebrations','frenzies','crits','maxCombo','secret'])s[k]=Math.max(0,+raw[k]||0);
+    }
+  }catch(e){}
+}
+load();
 const save=()=>{s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 
-let frenzy=0,frenzyEnd=0;
+function own(id){return s.b[id]||0}
+function helpers(){return B.reduce((a,b)=>a+own(b.id),0)}
+let frenzyEnd=0,combo=0,lastClick=0;
 const has=id=>s.u.includes(id);
 const count=k=>s.u.filter(id=>UBY[id].k===k).length;
-const pps=()=>(B.reduce((a,b,i)=>a+s.b[i]*b.p*2**count('b'+i),0)+(+s.bonus||0))*(Date.now()<frenzyEnd?7:1);
-const perClick=()=>(2**count('click')+(has('mazeltov')?0.03*pps():0))*(Date.now()<frenzyEnd?2:1);
-const cost=i=>Math.ceil(B[i].c*1.15**s.b[i]);
-function fmt(n){
+const frenzyOn=()=>Date.now()<frenzyEnd;
+const globalMul=()=>(1+0.18*s.chai)*(1+0.01*s.ach.length);
+const basePps=()=>(B.reduce((a,b)=>a+own(b.id)*b.p*2**count('b:'+b.id),0)+(+s.bonus||0))*globalMul();
+const pps=()=>basePps()*(frenzyOn()?7:1);
+const comboCap=()=>has('rhythm')?100:50;
+const comboMul=()=>1+Math.min(combo,comboCap())*0.02;
+const perClick=()=>(2**count('click')+(has('mazeltov')?0.03*basePps():0))*(1+0.18*s.chai)*(frenzyOn()?2:1);
+const critChance=()=>has('pomegranate')?0.08:0.04;
+// buying several at once
+let buyMode='1';
+const costN=(i,n)=>Math.ceil(B[i].c*1.15**own(B[i].id)*(1.15**n-1)/0.15);
+function maxAfford(i){if(!isFinite(s.m))return 1000;const c0=B[i].c*1.15**own(B[i].id);let n=Math.floor(Math.log(1+s.m*0.15/c0)/Math.log(1.15));while(n>0&&costN(i,n)>s.m)n--;return Math.max(0,n)}
+function buyCount(i){if(buyMode==='max')return maxAfford(i);if(buyMode==='custom')return Math.max(1,Math.floor(+$('buyCustom').value||1));return +buyMode}
+function fmtS(n){
+  if(!isFinite(n))return '∞';
   if(n<1000)return n<10&&n%1?n.toFixed(1):String(Math.floor(n));
-  const u=['K','M','B','T','Qa','Qi','Sx'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}
+  const u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}
   return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+u[i];
 }
+const fmt=fmtS;
+function earn(g){if(!isFinite(g)||g<=0)return;s.m+=g;s.total+=g}
+const chaiAvailable=()=>Math.max(0,Math.floor(Math.cbrt(s.total/1e6))-s.chai);
 
 // offline earnings (half rate, up to 2 hours)
-{const away=Math.min(7200,(Date.now()-(s.t||Date.now()))/1000),gain=pps()*away*0.5;
- if(gain>=1){s.m+=gain;s.total+=gain;setTimeout(()=>toast(`While you were away: +${fmt(gain)} mazel`),600)}}
+{const away=Math.min(7200,(Date.now()-(s.t||Date.now()))/1000),g=pps()*away*0.5;
+ if(g>=1){earn(g);setTimeout(()=>toast(`While you were away: +${fmt(g)} mazel`),600)}}
+
+// ---- tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==t.dataset.p);
+  renderAch();renderChai();
+});
 
 // ---- shop UI
-$('bld').innerHTML=B.map((b,i)=>`<button class="item" type="button" data-i="${i}"><b>${b.n}</b><small>${b.d} · +${fmt(b.p)}/s each</small><span class="c"></span><span class="own">0</span></button>`).join('');
+$('bld').innerHTML=B.map((b,i)=>`<button class="item" type="button" data-i="${i}"><b>${b.n}</b><small>${b.d} · <span class="each"></span></small><span class="c"></span><span class="own">0</span></button>`).join('');
 const items=[...$('bld').children];
-items.forEach(el=>el.onclick=()=>{const i=+el.dataset.i,c=cost(i);if(s.m<c)return;s.m-=c;s.b[i]++;update()});
+items.forEach(el=>el.onclick=()=>{const i=+el.dataset.i,n=buyCount(i);if(n<1)return;const c=costN(i,n);if(s.m<c)return;s.m-=c;s.b[B[i].id]=own(B[i].id)+n;blip(520);update()});
+$('buybar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;buyMode=b.dataset.n;
+  $('buybar').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('buyCustom').hidden=buyMode!=='custom';if(buyMode==='custom')$('buyCustom').focus();update()});
+$('buyCustom').addEventListener('input',update);
 let upKey='';
 function renderUps(){
   const list=U.filter(u=>!has(u.id)&&u.req(s)).sort((a,b)=>a.c-b.c);
   const key=list.map(u=>u.id).join();
-  if(key!==upKey){upKey=key;$('ups').innerHTML=list.map(u=>`<button class="up" type="button" data-id="${u.id}"><b>${u.n}</b><small>${u.d}</small><span class="c">✡ ${fmt(u.c)}</span></button>`).join('')}
+  if(key!==upKey){upKey=key;$('ups').innerHTML=list.map(u=>`<button class="up" type="button" data-id="${u.id}"><b>${esc(u.n)}</b><small>${esc(u.d)}</small><span class="c">✡ ${fmt(u.c)}</span></button>`).join('')}
   for(const el of $('ups').children)el.disabled=s.m<UBY[el.dataset.id].c;
 }
-$('ups').addEventListener('click',e=>{const el=e.target.closest('.up');if(!el)return;const u=UBY[el.dataset.id];if(s.m<u.c||has(u.id))return;s.m-=u.c;s.u.push(u.id);toast(`${u.n}: ${u.d}`);update()});
+$('ups').addEventListener('click',e=>{const el=e.target.closest('.up');if(!el)return;const u=UBY[el.dataset.id];if(s.m<u.c||has(u.id))return;s.m-=u.c;s.u.push(u.id);blip(660);toast(`${u.n}: ${u.d}`);update()});
+
+// ---- trophies tab
+function renderAch(){
+  if($('p-ach').hidden)return;
+  $('achGrid').innerHTML=A.map(a=>{const got=s.ach.includes(a.id);return `<div class="ach${got?' got':''}"><b>${got?esc(a.n):'???'}</b><small>${esc(a.d)}</small></div>`}).join('');
+}
+function checkAch(){
+  let got=0;
+  for(const a of A)if(!s.ach.includes(a.id)&&a.t(s)){s.ach.push(a.id);got++;trophy(a)}
+  if(got){$('tabAch').textContent=`Trophies ${s.ach.length}/${A.length}`;renderAch()}
+}
+let trophyQ=[],trophyBusy=false;
+function trophy(a){trophyQ.push(a);if(!trophyBusy)nextTrophy()}
+function nextTrophy(){const a=trophyQ.shift();if(!a){trophyBusy=false;return}trophyBusy=true;
+  const t=$('trophy');t.querySelector('b').textContent=a.n;t.querySelector('small').textContent=a.d+' · +1% to everything';
+  t.classList.add('on');blip(880,0.12);setTimeout(()=>{t.classList.remove('on');setTimeout(nextTrophy,300)},2600)}
+
+// ---- L'chaim (celebrate) tab
+function renderChai(){
+  if($('p-chai').hidden)return;
+  const n=chaiAvailable();
+  $('chaiNow').textContent=fmt(s.chai);
+  $('chaiBonus').textContent=`+${fmt(s.chai*18)}% to everything`;
+  $('chaiNext').textContent=n>0?`Celebrate now for +${fmt(n)} chai (+${fmt(n*18)}%)`:`Next chai at ${fmt(1e6*(s.chai+1)**3)} mazel all-time`;
+  $('celebrate').disabled=n<1;
+}
+$('celebrate').onclick=()=>{const n=chaiAvailable();if(n<1)return;
+  confirmBox(`Throw a celebration? You get +${fmt(n)} chai, a permanent +${fmt(n*18)}% boost. Your mazel, helpers and upgrades reset. Trophies and chai stay.`,'Celebrate!',()=>{
+    const keep={total:s.total,clicks:s.clicks,gold:s.gold,chai:s.chai+n,celebrations:s.celebrations+1,frenzies:s.frenzies,crits:s.crits,maxCombo:s.maxCombo,secret:s.secret,ach:s.ach};
+    s={...fresh(),...keep};frenzyEnd=0;upKey='';save();
+    for(let k=0;k<24;k++)setTimeout(()=>throwStar(innerWidth/2,innerHeight/2),k*40);
+    toast(`L'chaim! +${fmt(n)} chai`);update();renderChai();});
+};
+
 function update(){
   const p=pps();
   $('mz').textContent=fmt(s.m);
-  $('rate').textContent=`${fmt(p)} per second · ${fmt(perClick())} per praise`+(Date.now()<frenzyEnd?' · MAZEL FRENZY':'');
-  items.forEach((el,i)=>{const c=cost(i);el.querySelector('.c').textContent='✡ '+fmt(c);el.querySelector('.own').textContent=s.b[i];el.disabled=s.m<c;el.hidden=i>0&&s.b[i]===0&&s.b[i-1]===0&&s.total<B[i].c*0.6});
+  $('rate').textContent=`${fmt(p)} per second · ${fmt(perClick())} per praise`+(frenzyOn()?' · FRENZY 7×':'');
+  const gm=globalMul();
+  items.forEach((el,i)=>{const b=B[i],n=buyCount(i),shown=Math.max(1,n),c=costN(i,shown);
+    el.querySelector('.c').textContent=`✡ ${fmt(c)}`+(shown>1||buyMode!=='1'?` for ×${fmt(shown)}`:'');
+    el.querySelector('.each').textContent=`+${fmt(b.p*2**count('b:'+b.id)*gm)}/s each`;
+    el.querySelector('.own').textContent=fmt(own(b.id));el.disabled=n<1||s.m<c;
+    el.hidden=!s.inf&&i>0&&own(b.id)===0&&own(B[i-1].id)===0&&s.total<b.c*0.6});
   renderUps();
-  $('stats').textContent=`${fmt(s.clicks)} praises · ${fmt(s.total)} mazel all-time`;
+  $('stats').textContent=`${fmt(s.clicks)} praises · ${fmt(s.total)} mazel all-time`+(s.chai?` · ${fmt(s.chai)} chai`:'');
+  $('tabChai').classList.toggle('ready',chaiAvailable()>0);
 }
 
-// ---- music: quiet until praised, then full blast
+// ---- sound: music quiet until praised, then full blast; little blips on actions
 const song=$('song');let ctx=null,gain=null;const QUIET=0.05;
 function startAudio(){
   if(!ctx){try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();gain=ctx.createGain();gain.gain.value=document.body.classList.contains('disco')?1:QUIET;ctx.createMediaElementSource(song).connect(gain).connect(ctx.destination)}catch(e){ctx=null}}
@@ -249,11 +418,15 @@ function startAudio(){
   const p=song.play();if(p)p.then(()=>{if($('hint').textContent.startsWith('Tap'))$('hint').textContent='Press Praise'}).catch(()=>{});
 }
 function setVol(v){if(gain)gain.gain.setTargetAtTime(v,ctx.currentTime,0.05);else song.volume=v}
+function blip(f,vol){if(!ctx||!sfx)return;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=vol||0.07;g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.12);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.13)}catch(e){}}
+let sfx=true;try{sfx=localStorage.getItem('praiseSfx')!=='off'}catch(e){}
+$('sfx').textContent=sfx?'Sound effects: on':'Sound effects: off';
+$('sfx').onclick=()=>{sfx=!sfx;$('sfx').textContent=sfx?'Sound effects: on':'Sound effects: off';try{localStorage.setItem('praiseSfx',sfx?'on':'off')}catch(e){}};
 song.volume=QUIET;
 addEventListener('pointerdown',startAudio,{once:true});
 addEventListener('keydown',startAudio,{once:true});
 
-// ---- praising
+// ---- praising: combos and lucky praises
 function throwStar(x0,y0){
   const ang=Math.random()*Math.PI*2,dist=(0.2+Math.random()*0.35)*Math.max(innerWidth,innerHeight);
   const x=Math.min(innerWidth-20,Math.max(-20,x0+Math.cos(ang)*dist)),y=Math.min(innerHeight-20,Math.max(-20,y0+Math.sin(ang)*dist));
@@ -264,12 +437,19 @@ function throwStar(x0,y0){
   const thrown=box.querySelectorAll('.thrown');if(thrown.length>90)thrown[0].remove();
   if(!still&&w.animate)w.animate([{transform:`translate(${x0-x}px,${y0-y}px) scale(.2) rotate(-540deg)`},{transform:'none'}],{duration:850,easing:'cubic-bezier(.2,.8,.3,1)'});
 }
-function popText(txt,x,y){const d=document.createElement('div');d.className='plus';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1250)}
+function popText(txt,x,y,cls){const d=document.createElement('div');d.className='plus'+(cls?' '+cls:'');d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
+let comboTimer=0;
 $('praise').addEventListener('click',e=>{
-  const g=perClick();s.m+=g;s.total+=g;s.clicks++;
+  const now=Date.now();combo=now-lastClick<650?combo+1:1;lastClick=now;s.maxCombo=Math.max(s.maxCombo,combo);
+  const crit=Math.random()<critChance();
+  let g=perClick()*comboMul()*(crit?10:1);earn(g);s.clicks++;if(crit)s.crits++;
   startAudio();setVol(1);document.body.classList.add('disco');$('hint').textContent='';
   const r=$('praise').getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;
-  popText('+'+fmt(g),x+(Math.random()*60-30),r.top);throwStar(x,y);update();
+  if(crit){popText(`MAZEL TOV! +${fmt(g)}`,r.left+r.width/2,r.top-10,'crit');for(let k=0;k<5;k++)throwStar(x,y);blip(990,0.1)}
+  else{popText('+'+fmt(g),x+(Math.random()*60-30),r.top);throwStar(x,y);blip(360+Math.min(combo,60)*8,0.05)}
+  const cb=$('combo');if(combo>=5){cb.textContent=`Combo ×${comboMul().toFixed(2)}`;cb.classList.add('on')}
+  clearTimeout(comboTimer);comboTimer=setTimeout(()=>{combo=0;cb.classList.remove('on')},900);
+  update();
 });
 $('calm').addEventListener('click',()=>{document.body.classList.remove('disco');setVol(QUIET)});
 
@@ -277,30 +457,64 @@ $('calm').addEventListener('click',()=>{document.body.classList.remove('disco');
 const lucky=$('lucky');let luckyTimer=0;
 function scheduleLucky(){clearTimeout(luckyTimer);const base=has('kiddush')?25:50;luckyTimer=setTimeout(showLucky,(base+Math.random()*base)*1000)}
 function showLucky(){
-  lucky.style.left=(8+Math.random()*(innerWidth-110))+'px';lucky.style.top=(70+Math.random()*(innerHeight-200))+'px';
+  lucky.style.left=(8+Math.random()*Math.max(50,innerWidth-110))+'px';lucky.style.top=(70+Math.random()*Math.max(50,innerHeight-200))+'px';
   lucky.classList.add('on');clearTimeout(lucky.t);lucky.t=setTimeout(()=>{lucky.classList.remove('on');scheduleLucky()},11000);
 }
 lucky.addEventListener('click',()=>{
   lucky.classList.remove('on');clearTimeout(lucky.t);s.gold++;
   const r=lucky.getBoundingClientRect();
-  if(Math.random()<0.5&&pps()>0){frenzyEnd=Date.now()+30000;toast('Mazel frenzy! Everything earns 7× for 30 seconds');popText('FRENZY!',r.left+42,r.top)}
-  else{const g=Math.max(pps()*90,perClick()*40,20);s.m+=g;s.total+=g;toast(`Lucky star! +${fmt(g)} mazel`);popText('+'+fmt(g),r.left+42,r.top)}
-  for(let k=0;k<6;k++)throwStar(r.left+42,r.top+42);
+  if(Math.random()<0.5&&pps()>0){frenzyEnd=Date.now()+30000;s.frenzies++;toast('Mazel frenzy! Everything earns 7×, praise earns 2×, for 30 seconds');popText('FRENZY!',r.left+42,r.top,'crit')}
+  else{const g=Math.max(pps()*90,perClick()*40,20);earn(g);toast(`Lucky star! +${fmt(g)} mazel`);popText('+'+fmt(g),r.left+42,r.top)}
+  for(let k=0;k<6;k++)throwStar(r.left+42,r.top+42);blip(1200,0.1);
   update();scheduleLucky();
 });
 setTimeout(showLucky,25000);
 
-// ---- toast, reset
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
-$('reset').onclick=()=>{$('dlg').classList.add('on');$('no').focus()};
+// ---- news ticker
+const NEWS=[
+  [()=>true,'Test tomorrow. Mazel levels: rising.'],
+  [()=>true,'Scientists confirm: praising the admins improves test scores by an unknown amount.'],
+  [()=>true,'Local parakeet refuses to stop shooting lasers.'],
+  [()=>true,'Grandma says you look thin. Have a latke.'],
+  [()=>true,'Rumor: the admins read every single praise.'],
+  [()=>own('dreidel')>0,'A dreidel landed on gimel. The whole table cheers.'],
+  [()=>own('dreidel')>=25,'Dreidel tournament enters its fourth hour. Nobody has blinked.'],
+  [()=>own('challah')>0,'Fresh challah smell detected three streets away.'],
+  [()=>own('latke')>0,'Applesauce vs sour cream debate reaches new heights.'],
+  [()=>own('falafel')>0,'Falafel stand runs out of tahini. Line still around the block.'],
+  [()=>own('klezmer')>0,'Klezmer clarinet solo goes on for eleven minutes. Crowd wants more.'],
+  [()=>own('shuk')>0,'Shuk vendor sells a pomegranate the size of a basketball.'],
+  [()=>own('hora')>0,'Hora circle reaches the ceiling. Chairs still rising.'],
+  [()=>own('kibbutz')>0,'Kibbutz orange harvest so big they ran out of crates.'],
+  [()=>own('menorah')>0,'Menorah glow now visible from space.'],
+  [()=>own('purim')>0,'Purim carnival ring toss declared far too easy.'],
+  [()=>own('deadsea')>0,'Dead Sea floaters report feeling extremely lucky and extremely salty.'],
+  [()=>own('beach')>0,'Tel Aviv beach DJ plays Hava Nagila for the 400th time today. Nobody minds.'],
+  [()=>own('mitzvah')>0,'Mitzvah party DJ has not stopped since Tuesday.'],
+  [()=>s.chai>0,"L'chaim! Celebrations are now a weekly tradition."],
+  [()=>s.crits>0,'Witnesses describe a praise so lucky it echoed.'],
+  [()=>s.inf,'Economists baffled by infinite mazel.'],
+];
+let newsIdx=-1;
+function news(){const list=NEWS.filter(([c])=>c()).map(([,t])=>t);let i;do{i=Math.random()*list.length|0}while(list.length>1&&i===newsIdx);newsIdx=i;
+  const el=$('ticker');el.classList.remove('in');void el.offsetWidth;el.textContent=list[i];el.classList.add('in')}
+news();setInterval(news,9000);
+
+// ---- toast, dialogs
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+let onYes=null;
+function confirmBox(text,yesLabel,fn){$('dlgText').textContent=text;$('yes').textContent=yesLabel;onYes=fn;$('dlg').classList.add('on');$('no').focus()}
+$('yes').onclick=()=>{$('dlg').classList.remove('on');if(onYes)onYes();onYes=null};
+$('no').onclick=()=>{$('dlg').classList.remove('on');onYes=null};
+$('reset').onclick=()=>confirmBox('Reset everything? Mazel, helpers, upgrades, trophies and chai will all be gone.','Reset',()=>{s=fresh();frenzyEnd=0;upKey='';save();update();renderAch();renderChai();$('tabAch').textContent=`Trophies 0/${A.length}`;toast('Fresh start')});
 
 // ---- secret "Bird" menu: type B-I-R-D anywhere (not in a text box)
 const BM=$('bird-menu');
-$('bm-b').innerHTML=B.map((b,i)=>`<label>${b.n}<input type="number" min="0" step="1" data-b="${i}"></label>`).join('');
-$('bm-u').innerHTML=U.map(u=>`<label><input type="checkbox" data-u="${u.id}">${u.n}</label>`).join('');
+$('bm-b').innerHTML=B.map(b=>`<label>${b.n}<input type="number" min="0" step="1" data-b="${b.id}"></label>`).join('');
+$('bm-u').innerHTML=U.map(u=>`<label><input type="checkbox" data-u="${u.id}">${esc(u.n)}</label>`).join('');
 function openBird(){
-  $('bm-m').value=Math.floor(s.m);$('bm-bonus').value=+s.bonus||0;$('bm-total').value=Math.floor(s.total);$('bm-clicks').value=s.clicks;$('bm-gold').value=s.gold;
-  $('bm-b').querySelectorAll('input').forEach(el=>el.value=s.b[+el.dataset.b]);
+  $('bm-m').value=isFinite(s.m)?Math.floor(s.m):'';$('bm-bonus').value=+s.bonus||0;$('bm-total').value=Math.floor(s.total);$('bm-clicks').value=s.clicks;$('bm-gold').value=s.gold;$('bm-chai').value=s.chai;
+  $('bm-b').querySelectorAll('input').forEach(el=>el.value=own(el.dataset.b));
   $('bm-u').querySelectorAll('input').forEach(el=>el.checked=has(el.dataset.u));
   $('bm-rate').textContent=`Right now: ${fmt(pps())} per second, ${fmt(perClick())} per praise.`;
   BM.classList.add('on');$('bm-m').focus();
@@ -308,9 +522,9 @@ function openBird(){
 const num=(id,int)=>{const v=Math.max(0,parseFloat($(id).value)||0);return int?Math.floor(v):v};
 $('bmForm').addEventListener('submit',e=>{
   e.preventDefault();
-  s.m=num('bm-m');s.bonus=num('bm-bonus');s.clicks=num('bm-clicks',1);s.gold=num('bm-gold',1);
+  s.m=num('bm-m');s.inf=false;s.bonus=num('bm-bonus');s.clicks=num('bm-clicks',1);s.gold=num('bm-gold',1);s.chai=num('bm-chai',1);
   s.total=Math.max(num('bm-total'),s.m);
-  $('bm-b').querySelectorAll('input').forEach(el=>s.b[+el.dataset.b]=Math.max(0,Math.floor(+el.value||0)));
+  $('bm-b').querySelectorAll('input').forEach(el=>s.b[el.dataset.b]=Math.max(0,Math.floor(+el.value||0)));
   s.u=[...$('bm-u').querySelectorAll('input:checked')].map(el=>el.dataset.u);
   upKey='';update();save();BM.classList.remove('on');toast('Bird mode applied');
 });
@@ -319,18 +533,17 @@ $('bm-none').onclick=()=>$('bm-u').querySelectorAll('input').forEach(el=>el.chec
 $('bm-close').onclick=()=>BM.classList.remove('on');
 let typed='';
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&BM.classList.contains('on')){BM.classList.remove('on');return}
+  if(e.key==='Escape'){BM.classList.remove('on');$('dlg').classList.remove('on');return}
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   if(e.key.length!==1)return;
-  typed=(typed+e.key.toLowerCase()).slice(-4);
-  if(typed==='bird'){typed='';openBird()}
+  typed=(typed+e.key.toLowerCase()).slice(-8);
+  if(typed.endsWith('bird')){typed='';s.secret++;openBird()}
+  else if(typed.endsWith('mazeltov')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
 });
-$('no').onclick=()=>$('dlg').classList.remove('on');
-$('yes').onclick=()=>{s=fresh();frenzyEnd=0;save();$('dlg').classList.remove('on');update();toast('Fresh start')};
 
 // ---- loop + saving
-let last=performance.now();
-setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;const g=pps()*dt;s.m+=g;s.total+=g;update()},100);
+let last=performance.now(),ticks=0;
+setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;earn(pps()*dt);update();if(++ticks%5===0){checkAch();renderChai()}},100);
 setInterval(save,5000);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
@@ -345,7 +558,8 @@ addEventListener('pointermove',e=>{
 });
 document.addEventListener('mouseleave',()=>document.documentElement.classList.remove('fx'));
 
-update();
+$('tabAch').textContent=`Trophies ${s.ach.length}/${A.length}`;
+update();checkAch();
 }
 </script>
 </body>
