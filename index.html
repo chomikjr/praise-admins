@@ -573,7 +573,7 @@ addEventListener('keydown',e=>{
   if(e.key.length!==1)return;
   typed=(typed+e.key.toLowerCase()).slice(-8);
   if(typed.endsWith('bird')){typed='';s.secret++;openBird()}
-  else if(typed.endsWith('mazeltov')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
+  else if(typed.endsWith('israel')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
 });
 
 // ---- 3D stage: every helper you own shows up on the round table
