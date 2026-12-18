@@ -38,7 +38,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".7" stop-color="#d9a014"/><stop offset="1" stop-color="#fff0a0"/></linearGradient></defs></svg>
 <div id="spin3d" aria-hidden="true"><div class="s3" id="s3"></div></div>
-<img id="bird" src="netanyahu.gif" alt="">
+<img id="bird" src="bird.jpg" alt="">
 
 <style>
 .app{position:relative;z-index:3;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 360px}
@@ -573,7 +573,7 @@ addEventListener('keydown',e=>{
   if(e.key.length!==1)return;
   typed=(typed+e.key.toLowerCase()).slice(-8);
   if(typed.endsWith('bird')){typed='';s.secret++;openBird()}
-  else if(typed.endsWith('israel')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
+  else if(typed.endsWith('david')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
 });
 
 // ---- 3D stage: every helper you own shows up on the round table
