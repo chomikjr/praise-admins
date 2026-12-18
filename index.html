@@ -505,6 +505,14 @@ $('praise').addEventListener('click',e=>{
   update();
 });
 $('calm').addEventListener('click',()=>{document.body.classList.remove('disco');setVol(QUIET)});
+// press Space to praise
+addEventListener('keydown',e=>{
+  if(e.code!=='Space'||e.repeat)return;
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if($('bird-menu').classList.contains('on')||$('dlg').classList.contains('on'))return;
+  e.preventDefault();
+  $('praise').click();
+});
 
 // ---- golden star bonus
 const lucky=$('lucky');let luckyTimer=0;
