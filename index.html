@@ -15,6 +15,15 @@ body{margin:0;background:linear-gradient(rgb(5 10 30/.5),rgb(5 10 30/.62)),url(b
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @keyframes spin{to{transform:rotate(360deg)}}
+body.usa{background:linear-gradient(rgb(8 12 40/.55),rgb(8 12 40/.7)),url(flag.png) center/cover no-repeat #1b2a6b}
+body.usa h1{background-image:linear-gradient(90deg,#ff3b3b,#ffffff,#4d7dff,#ffffff,#ff3b3b)}
+body.usa #praise{background:radial-gradient(circle at 34% 28%,#ffffff,#e9edf7 40%,#b9c3dd 75%,#7c8bb5);box-shadow:0 10px 0 #3c3b6e,0 0 0 10px rgb(178 34 52/.35),0 0 50px rgb(77 125 255/.6)}
+body.usa #praise path{stroke:#b22234;fill:rgb(178 34 52/.15)}
+body.usa #mz{background-image:linear-gradient(180deg,#ffffff,#ff6b6b 55%,#b22234)}
+body.usa .ico{color:#ff6b6b;border-color:rgb(255 107 107/.5);background:radial-gradient(circle at 35% 30%,rgb(77 125 255/.35),rgb(178 34 52/.12))}
+#usaChip{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;display:none;padding:6px 16px;border-radius:999px;font:400 15px Bungee,Impact,sans-serif;color:#fff;background:linear-gradient(90deg,#b22234,#3c3b6e);border:2px solid #fff;box-shadow:0 4px 14px rgb(0 0 0/.4)}
+body.usa #usaChip{display:block}
+@media(max-width:800px){#usaChip{top:auto;bottom:calc(44dvh + 10px);font-size:13px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -213,6 +222,7 @@ aside h2:first-child{margin-top:0}
 <button id="calm" type="button">Calm down</button>
 <button id="lucky" type="button" aria-label="Golden star bonus"><svg viewBox="-50 -50 100 100"><path d="M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z"/></svg></button>
 <div id="toast" role="status"></div>
+<div id="usaChip" aria-live="off">USA MODE 5:00</div>
 <div id="trophy" role="status"><span>Trophy unlocked</span><b></b><small></small></div>
 <div id="bird-menu" role="dialog" aria-modal="true" aria-labelledby="bmTitle"><form id="bmForm">
   <h2 id="bmTitle">Bird mode</h2>
@@ -244,15 +254,22 @@ aside h2:first-child{margin-top:0}
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HEX='M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z';
-const COLORS=['#ffffff','#9cc8ff','#ffd23f','#5aa0ff'];
+const STAR5='M'+Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?18:46;return (Math.cos(a)*r).toFixed(1)+','+(Math.sin(a)*r+4).toFixed(1)}).join(' L')+'Z';
+let SHAPE=HEX,COLORS=['#ffffff','#9cc8ff','#ffd23f','#5aa0ff'];
+let usaOn=false,usaEnd=0;
+const SYM=()=>usaOn?'★':'✡';
+const COLORS_JEW=COLORS,COLORS_USA=['#ffffff','#ff4a4a','#4d7dff','#ffffff'];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---- decoration: spinning stars + 3D gold star
+function drawDecor(){
 $('stars').innerHTML=Array.from({length:24},()=>{
   const s=22+Math.random()*58,d=(3+Math.random()*9).toFixed(1),c=COLORS[Math.random()*COLORS.length|0];
-  return `<svg class="star" viewBox="-50 -50 100 100" width="${s|0}" height="${s|0}" style="left:${(Math.random()*98-4).toFixed(1)}%;top:${(15+Math.random()*70).toFixed(1)}%;animation-duration:${d}s;animation-direction:${Math.random()<.5?'normal':'reverse'};opacity:${(.5+Math.random()*.45).toFixed(2)}"><path d="${HEX}" stroke="${c}"/></svg>`;
+  return `<svg class="star" viewBox="-50 -50 100 100" width="${s|0}" height="${s|0}" style="left:${(Math.random()*98-4).toFixed(1)}%;top:${(15+Math.random()*70).toFixed(1)}%;animation-duration:${d}s;animation-direction:${Math.random()<.5?'normal':'reverse'};opacity:${(.5+Math.random()*.45).toFixed(2)}"><path d="${SHAPE}" stroke="${c}"/></svg>`;
 }).join('');
-$('s3').innerHTML=Array.from({length:12},(_,k)=>`<svg viewBox="-50 -50 100 100" style="transform:translateZ(${((k-5.5)*2.4).toFixed(1)}px)"><path d="${HEX}" stroke="${k===0||k===11?'url(#gold)':'#a87a12'}"/></svg>`).join('');
+$('s3').innerHTML=Array.from({length:12},(_,k)=>`<svg viewBox="-50 -50 100 100" style="transform:translateZ(${((k-5.5)*2.4).toFixed(1)}px)"><path d="${SHAPE}" stroke="${k===0||k===11?'url(#gold)':'#a87a12'}"/></svg>`).join('');
+}
+drawDecor();
 
 // ---- game data
 const B=[
@@ -372,7 +389,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 });
 
 // ---- shop UI
-$('bld').innerHTML=B.map((b,i)=>`<button class="item" type="button" data-i="${i}"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[b.id]}</svg></span><span class="txt"><b>${b.n}</b><small>${b.d} · <span class="each"></span></small><span class="c"></span><span class="bar" title=""><i></i></span></span><span class="own">0</span></button>`).join('');
+$('bld').innerHTML=B.map((b,i)=>`<button class="item" type="button" data-i="${i}"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[b.id]}</svg></span><span class="txt"><b class="nm">${b.n}</b><small><span class="dsc">${b.d}</span> · <span class="each"></span></small><span class="c"></span><span class="bar" title=""><i></i></span></span><span class="own">0</span></button>`).join('');
 const items=[...$('bld').children];
 items.forEach(el=>el.onclick=()=>{const i=+el.dataset.i,n=buyCount(i);if(n<1)return;const c=costN(i,n);if(s.m<c)return;s.m-=c;s.b[B[i].id]=own(B[i].id)+n;blip(520);update()});
 $('buybar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;buyMode=b.dataset.n;
@@ -383,7 +400,7 @@ let upKey='';
 function renderUps(){
   const list=U.filter(u=>!has(u.id)&&u.req(s)).sort((a,b)=>a.c-b.c);
   const key=list.map(u=>u.id).join();
-  if(key!==upKey){upKey=key;$('ups').innerHTML=list.map(u=>`<button class="up" type="button" data-id="${u.id}"><b>${esc(u.n)}</b><small>${esc(u.d)}</small><span class="c">✡ ${fmt(u.c)}</span></button>`).join('')}
+  if(key!==upKey){upKey=key;$('ups').innerHTML=list.map(u=>`<button class="up" type="button" data-id="${u.id}"><b>${esc(u.n)}</b><small>${esc(u.d)}</small><span class="c">${SYM()} ${fmt(u.c)}</span></button>`).join('')}
   for(const el of $('ups').children){const d=s.m<UBY[el.dataset.id].c;if(el.disabled!==d)el.disabled=d}
 }
 $('ups').addEventListener('click',e=>{const el=e.target.closest('.up');if(!el)return;const u=UBY[el.dataset.id];if(s.m<u.c||has(u.id))return;s.m-=u.c;s.u.push(u.id);blip(660);toast(`${u.n}: ${u.d}`);update()});
@@ -430,7 +447,7 @@ function update(){
   setT(EL.mz,fmt(s.m));setT(EL.rps,fmt(p));setT(EL.rpc,fmt(perClick()));setP(EL.frz,'hidden',!frenzyOn());
   const gm=globalMul();
   items.forEach((el,i)=>{const b=B[i],r=REF[i],n=buyCount(i),shown=Math.max(1,n),c=costN(i,shown),o=own(b.id);
-    setT(r.c,`✡ ${fmt(c)}`+(shown>1||buyMode!=='1'?` for ×${fmt(shown)}`:''));
+    setT(r.c,`${SYM()} ${fmt(c)}`+(shown>1||buyMode!=='1'?` for ×${fmt(shown)}`:''));
     setT(r.each,`+${fmt(b.p*2**count('b:'+b.id)*gm)}/s each`);
     setT(r.own,fmt(o));setP(el,'disabled',n<1||s.m<c);
     const goal=[10,25,50,100,200].find(v=>v>o)||200,prev=[0,10,25,50,100].filter(v=>v<goal).pop()||0;
@@ -447,6 +464,7 @@ const song=$('song');let ctx=null,gain=null;const QUIET=0.05;
 function startAudio(){
   if(!ctx){try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();gain=ctx.createGain();gain.gain.value=document.body.classList.contains('disco')?1:QUIET;ctx.createMediaElementSource(song).connect(gain).connect(ctx.destination)}catch(e){ctx=null}}
   if(ctx&&ctx.state==='suspended')ctx.resume();
+  if(usaOn){if(!usaTimer)usaMusic(true);return}
   const p=song.play();if(p)p.then(()=>{if($('hint').textContent.startsWith('Tap'))$('hint').textContent='Press Praise'}).catch(()=>{});
 }
 function setVol(v){if(gain)gain.gain.setTargetAtTime(v,ctx.currentTime,0.05);else song.volume=v}
@@ -464,7 +482,7 @@ function throwStar(x0,y0){
   const x=Math.random()*r.width,y=r.height*(0.25+Math.random()*0.65);
   const sx=x0-r.left,sy=y0-r.top,sz=26+Math.random()*48,c=COLORS[Math.random()*COLORS.length|0];
   const w=document.createElement('div');w.className='thrown';w.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;width:${sz|0}px;height:${sz|0}px`;
-  w.innerHTML=`<svg class="star" viewBox="-50 -50 100 100" width="100%" height="100%" style="position:static;animation-duration:${(2+Math.random()*6).toFixed(1)}s"><path d="${HEX}" stroke="${c}"/></svg>`;
+  w.innerHTML=`<svg class="star" viewBox="-50 -50 100 100" width="100%" height="100%" style="position:static;animation-duration:${(2+Math.random()*6).toFixed(1)}s"><path d="${SHAPE}" stroke="${c}"/></svg>`;
   box.appendChild(w);
   const thrown=box.querySelectorAll('.thrown');if(thrown.length>40)thrown[0].remove();
   const dx=sx-x,dy=sy-y;
@@ -531,7 +549,7 @@ const NEWS=[
   [()=>s.inf,'Economists baffled by infinite mazel.'],
 ];
 let newsIdx=-1;
-function news(){const list=NEWS.filter(([c])=>c()).map(([,t])=>t);let i;do{i=Math.random()*list.length|0}while(list.length>1&&i===newsIdx);newsIdx=i;
+function news(){const list=(usaOn?NEWS_USA:NEWS).filter(([c])=>c()).map(([,t])=>t);let i;do{i=Math.random()*list.length|0}while(list.length>1&&i===newsIdx);newsIdx=i;
   const el=$('ticker');el.classList.remove('in');void el.offsetWidth;el.textContent=list[i];el.classList.add('in')}
 news();setInterval(news,9000);
 
@@ -573,12 +591,13 @@ addEventListener('keydown',e=>{
   if(e.key.length!==1)return;
   typed=(typed+e.key.toLowerCase()).slice(-8);
   if(typed.endsWith('bird')){typed='';s.secret++;openBird()}
-  else if(typed.endsWith('david')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
+  else if(typed.endsWith('america')){typed='';s.secret++;if(usaOn){usaEnd=0;s.usaEnd=0;setUSA(false);toast('Back to normal')}else{usaEnd=Date.now()+300000;s.usaEnd=usaEnd;setUSA(true);toast('USA MODE! 5 minutes of freedom')}save()}
+  else if(typed.endsWith('mazeltov')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
 });
 
 // ---- 3D stage: every helper you own shows up on the round table
 const Stage=(()=>{
-  const cv=$('stage'),NONE={sync(){},hop(){},burst(){}};
+  const cv=$('stage'),NONE={sync(){},setTheme(){},hop(){},burst(){}};
   const T=window.THREE;if(!T){cv.remove();return NONE}
   let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){cv.remove();return NONE}
   let PR=Math.min(devicePixelRatio||1,1.5);R.setPixelRatio(PR);R.outputEncoding=T.sRGBEncoding;
@@ -647,6 +666,54 @@ const Stage=(()=>{
       g.userData.tick=(t,p)=>{ball.rotation.y=t*2+p;floor.material.color.setHSL(((t*.2+p)%1),1,.6)};return g},
   };
 
+  // ---- America mode models (same table spots, American things)
+  const UM={red:mat(0xb22234),navy:mat(0x3c3b6e),white:mat(0xf7f7f7),tan:mat(0xd9a066),bun:mat(0xe3a85c),patty:mat(0x5b3417),cheese:mat(0xffc83d),lettuce:mat(0x4caf50),
+    rootbeer:mat(0x3b1d0c),foam:mat(0xfff6e6),glass:mat(0xdfefff,{transparent:true,opacity:.35,roughness:.05}),tin:mat(0xc9ced6,{metalness:.7,roughness:.35}),
+    sausage:mat(0xb5532c),steel:mat(0x2a2d33,{metalness:.6,roughness:.4}),stock:mat(0x7a4a22),tire:mat(0x18181c,{roughness:.9}),corn:mat(0xf2c94c),stalk:mat(0x4f9a3a),
+    hat:mat(0x8a5a2b),nest:mat(0x6b4a2b),eagleB:mat(0x4a2c17),beak:mat(0xf2b01e),
+    spark:[0xff3b3b,0xffffff,0x4d7dff].map(c=>new T.MeshBasicMaterial({color:C(c)}))};
+  let flagTex=null;
+  function flagMat(){return flagTex?new T.MeshBasicMaterial({map:flagTex,side:T.DoubleSide}):UM.red}
+  const MAKE_USA={
+    dreidel(){const g=new T.Group();g.add(part(G.cyl,UM.glass,.3,.85,.3,0,.43,0),part(G.cyl,UM.rootbeer,.27,.6,.27,0,.32,0));const foam=part(G.sph,UM.foam,.3,.2,.3,0,.85,0);g.add(foam);
+      const straw=part(G.cyl,UM.red,.025,.8,.025,.1,1,0);straw.rotation.z=-.25;g.add(straw);g.userData.tick=(t,p)=>{foam.scale.y=.2+Math.sin(t*3+p)*.03};return g},
+    challah(){const g=new T.Group();g.add(part(G.cyl,UM.tin,.55,.12,.55,0,.06,0),part(G.cyl,UM.tan,.5,.12,.5,0,.16,0));
+      for(let k=-1;k<=1;k++){const a=part(G.box,UM.bun,.9,.04,.08,0,.24,k*.25);g.add(a);const b=part(G.box,UM.bun,.08,.04,.9,k*.25,.25,0);g.add(b)}
+      g.userData.tick=(t,p)=>{g.rotation.y=t*.4+p};return g},
+    latke(){const g=new T.Group();const bun1=part(G.sph,UM.bun,.55,.16,.16,0,.2,-.09),bun2=part(G.sph,UM.bun,.55,.16,.16,0,.2,.09),dog=part(G.sph,UM.sausage,.62,.11,.11,0,.27,0),must=part(G.box,UM.cheese,.8,.02,.04,0,.38,0);
+      g.add(bun1,bun2,dog,must);g.userData.tick=(t,p)=>{g.position.y=Math.abs(Math.sin(t*2.5+p))*.06};return g},
+    falafel(){const g=new T.Group();const top=part(G.sph,UM.bun,.45,.28,.45,0,.62,0);g.add(part(G.cyl,UM.bun,.45,.14,.45,0,.08,0),part(G.cyl,UM.patty,.48,.14,.48,0,.22,0),part(G.cyl,UM.lettuce,.5,.05,.5,0,.32,0));
+      const ch=part(G.box,UM.cheese,.68,.04,.68,0,.3,0);ch.rotation.y=Math.PI/4;g.add(ch,top);g.userData.tick=(t,p)=>{const k=1+Math.sin(t*4+p)*.05;g.scale.set(1/k,k,1/k)};return g},
+    klezmer(){const g=new T.Group();g.add(part(G.cyl,UM.red,.42,.45,.42,0,.4,0),part(G.cyl,UM.white,.44,.06,.44,0,.64,0),part(G.cyl,UM.white,.44,.06,.44,0,.17,0));
+      const s1=part(G.cyl,UM.stock,.025,.6,.025,-.15,.85,0),s2=part(G.cyl,UM.stock,.025,.6,.025,.15,.85,0);g.add(s1,s2);
+      g.userData.tick=(t,p)=>{s1.rotation.z=.6+Math.max(0,Math.sin(t*10+p))*.5;s2.rotation.z=-.6-Math.max(0,Math.sin(t*10+p+Math.PI))*.5};return g},
+    shuk(){const g=new T.Group(),body=new T.Group();body.add(part(G.box,UM.red,.55,.35,.55,-.28,.42,0),part(G.box,UM.navy,.4,.18,.5,-.3,.68,0),part(G.box,UM.red,.65,.28,.55,.32,.38,0),part(G.box,UM.white,.06,.08,.5,.66,.44,0));
+      const wh=[];[[-.35,.27],[-.35,-.27],[.4,.27],[.4,-.27]].forEach(([x,z])=>{const w=part(G.cyl,UM.tire,.15,.1,.15,x,.15,z);w.rotation.x=Math.PI/2;wh.push(w);body.add(w)});g.add(body);
+      g.userData.tick=(t,p)=>{body.position.x=Math.sin(t*.9+p)*.12;body.position.y=Math.abs(Math.sin(t*6+p))*.03;wh.forEach(w=>w.rotation.y=t*4)};return g},
+    hora(){const g=new T.Group(),ppl=[];for(let k=0;k<4;k++){const d=new T.Group(),m=[UM.red,UM.white,UM.navy][k%3];d.add(part(G.cyl,m,.09,.4,.09,0,.28,0),part(G.sph,MT.cream,.1,.1,.1,0,.58,0),part(G.cyl,UM.hat,.17,.02,.17,0,.66,0),part(G.cyl,UM.hat,.08,.08,.08,0,.71,0));
+      d.position.x=-.45+k*.3;ppl.push(d);g.add(d)}g.userData.tick=(t,p)=>ppl.forEach((d,k)=>{d.position.z=Math.sin(t*3+p)*.15;d.position.y=Math.abs(Math.sin(t*6+p))*.08});return g},
+    kibbutz(){const g=new T.Group(),st=[];for(let k=0;k<5;k++){const s=new T.Group(),h=.8+(k%3)*.15;s.add(part(G.cyl,UM.stalk,.03,h,.03,0,h/2,0),part(G.sph,UM.corn,.06,.16,.06,.07,h*.65,0),part(G.cone,UM.stalk,.08,.25,.08,0,h+.1,0));
+      s.position.set(-.4+k*.2,0,(k%2?.12:-.12));st.push(s);g.add(s)}g.userData.tick=(t,p)=>st.forEach((s,k)=>s.rotation.z=Math.sin(t*1.6+p+k)*.08);return g},
+    menorah(){const g=new T.Group();g.add(part(G.cyl,UM.steel,.12,.5,.12,0,.25,0));const sp=[];for(let k=0;k<9;k++){const m=part(G.sph,UM.spark[k%3],.06,.06,.06,0,.5,0);sp.push(m);g.add(m)}
+      g.userData.tick=(t,p)=>{const q=(t*.6+p)%1;sp.forEach((m,k)=>{const a=k/9*Math.PI*2;if(q<.45){m.position.set(0,.5+q/.45*.9,0);m.scale.setScalar(.05)}else{const e=(q-.45)/.55;m.position.set(Math.cos(a)*e*.55,1.4+Math.sin(a)*e*.55-e*e*.3,0);m.scale.setScalar(.06*(1-e)+.01)}})};return g},
+    purim(){const g=new T.Group(),gun=new T.Group();
+      gun.add(part(G.box,UM.stock,.32,.11,.07,-.3,0,0),part(G.box,UM.steel,.3,.1,.07,0,.01,0),part(G.cyl,UM.steel,.025,.55,.025,.42,.03,0),part(G.cyl,UM.steel,.04,.28,.04,0,.1,0),part(G.box,UM.steel,.05,.12,.05,-.02,-.08,0));
+      gun.children[2].rotation.z=Math.PI/2;gun.children[3].rotation.z=Math.PI/2;gun.position.set(-.1,.62,0);g.add(gun,part(G.box,UM.stock,.05,.55,.05,-.15,.3,0),part(G.box,UM.stock,.05,.55,.05,.05,.3,0));
+      const tg=new T.Group();[[.35,UM.white],[.26,UM.red],[.17,UM.white],[.08,UM.red]].forEach(([r,m],k)=>{const d=part(G.cyl,m,r,.02+k*.005,r,0,0,0);d.rotation.z=Math.PI/2;tg.add(d)});tg.position.set(.95,.7,0);g.add(tg,part(G.cyl,UM.stock,.03,.4,.03,.95,.2,0));
+      g.userData.tick=(t,p)=>{const q=(t*.5+p)%1;gun.position.x=-.1-(q<.08?.06*(1-q/.08):0);tg.rotation.y=q<.12?Math.sin(q*80)*.2:0};return g},
+    deadsea(){const g=new T.Group();const n=new T.Mesh(new T.TorusGeometry(.42,.13,8,20),UM.nest);n.rotation.x=Math.PI/2;n.position.y=.12;g.add(n);const e=new T.Group();
+      e.add(part(G.sph,UM.eagleB,.2,.26,.2,0,0,0),part(G.sph,UM.white,.13,.13,.13,0,.3,.04),part(G.cone,UM.beak,.04,.12,.04,0,.29,.18));e.children[2].rotation.x=Math.PI/2;
+      const w1=part(G.box,UM.eagleB,.45,.04,.2,-.3,.05,0),w2=part(G.box,UM.eagleB,.45,.04,.2,.3,.05,0);e.add(w1,w2);e.position.y=.45;g.add(e);
+      g.userData.tick=(t,p)=>{const f=Math.sin(t*7+p)*.5;w1.rotation.z=f;w2.rotation.z=-f;e.position.y=.45+Math.abs(Math.sin(t*3.5+p))*.12};return g},
+    beach(){const g=new T.Group(),b=new T.Group();b.add(part(G.box,UM.navy,.8,.28,.45,0,.62,0),part(G.box,UM.white,.35,.2,.4,-.1,.84,0));
+      const wh=[];[[-.3,.28],[-.3,-.28],[.3,.28],[.3,-.28]].forEach(([x,z])=>{const w=part(G.cyl,UM.tire,.26,.16,.26,x,.26,z);w.rotation.x=Math.PI/2;wh.push(w);g.add(w)});g.add(b);
+      g.userData.tick=(t,p)=>{b.position.y=Math.abs(Math.sin(t*4+p))*.12;b.rotation.z=Math.sin(t*4+p)*.06;wh.forEach(w=>w.rotation.y=t*3)};return g},
+    mitzvah(){const g=new T.Group();g.add(part(G.cyl,UM.tin,.025,1.4,.025,-.35,.7,0));const fl=new T.Mesh(new T.PlaneGeometry(.7,.37),flagMat());fl.position.set(0,1.18,0);g.add(fl);
+      const bl=[];[UM.red,UM.white,UM.navy].forEach((m,k)=>{const b=part(G.sph,m,.13,.16,.13,.35+k*.12,.8,(k-1)*.15);bl.push(b);g.add(b)});
+      g.userData.tick=(t,p)=>{fl.rotation.y=Math.sin(t*3+p)*.35;bl.forEach((b,k)=>b.position.y=.8+Math.sin(t*2+k+p)*.08)};return g},
+  };
+  let usa=false;
+
   // explosion particles (one shared pool, glowing additive sprites)
   const fireTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
     g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,220,120,.95)');g.addColorStop(.6,'rgba(255,110,20,.55)');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
@@ -660,9 +727,21 @@ const Stage=(()=>{
 
   // the parakeet rises up through the middle of the table in party mode
   const bird={sp:null,h:26,y:-20,target:-20,up:false,nextBoom:0};
-  new T.TextureLoader().load($('bird').getAttribute('src'),tx=>{tx.encoding=T.sRGBEncoding;
-    const img=tx.image,asp=img.width/img.height||.56;bird.sp=new T.Sprite(new T.SpriteMaterial({map:tx}));
-    bird.sp.scale.set(bird.h*asp,bird.h,1);bird.sp.position.set(0,bird.y,-12.5);scene.add(bird.sp)});
+  const TL=new T.TextureLoader(),TEX={};
+  function loadTex(src,cb){if(TEX[src])return cb(TEX[src]);TL.load(src,tx=>{tx.encoding=T.sRGBEncoding;TEX[src]=tx;cb(tx)})}
+  function showBirdTex(src){loadTex(src,tx=>{const asp=tx.image.width/tx.image.height||.56;
+    if(!bird.sp){bird.sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,alphaTest:.05}));bird.sp.position.set(0,bird.y,-12.5);scene.add(bird.sp)}
+    else{bird.sp.material.map=tx;bird.sp.material.needsUpdate=true}
+    bird.sp.scale.set(bird.h*asp,bird.h,1)})}
+  showBirdTex($('bird').getAttribute('src'));
+  // dancing mini flags around the eagle (America mode)
+  const flags=[];
+  function makeFlags(){if(flags.length)return;loadTex('flag.png',tx=>{flagTex=tx;for(let k=0;k<10;k++){const f=new T.Sprite(new T.SpriteMaterial({map:tx}));f.scale.set(3.4,1.8,1);f.visible=false;
+    const side=k%2?1:-1,row=k>>1;f.userData={x:side*(7.5+(row%2)*3.2),y:2+row*2.6,ph:Math.random()*6};scene.add(f);flags.push(f)}})}
+  function flagTick(){const on=usa&&bird.up&&bird.y>bird.target-5;
+    flags.forEach((f,k)=>{if(on&&!f.visible){f.visible=true;boom(f.userData.x,f.userData.y,-11,8,1.4,.0)}if(!on){f.visible=false;return}
+      const u=f.userData;f.position.set(u.x+Math.sin(clock*2+u.ph)*.6,u.y+Math.abs(Math.sin(clock*4+u.ph))*1.2,-11);f.material.rotation=Math.sin(clock*5+u.ph)*.35;
+      const sq=1+Math.sin(clock*8+u.ph)*.08;f.scale.set(3.4*sq,1.8/sq,1)})}
   function birdTick(dt,party){
     if(!bird.sp)return;
     if(party&&!bird.up){bird.up=true;bird.target=bird.h/2-4.5;shake=.6;flash=1;boom(0,1.5,-4,30,3.2);boom(-4,1.5,-6,12,2.4);boom(4,1.5,-6,12,2.4);bird.nextBoom=clock+.15}
@@ -670,8 +749,9 @@ const Stage=(()=>{
     bird.y+=(bird.target-bird.y)*Math.min(1,dt*(bird.up?1.6:2.5));bird.sp.position.y=bird.y+(bird.up?Math.sin(clock*1.3)*.25:0);
     if(bird.up&&Math.abs(bird.target-bird.y)>.6&&clock>bird.nextBoom){bird.nextBoom=clock+.12+Math.random()*.1;
       boom((Math.random()-.5)*bird.h*.55,Math.max(1.5,bird.y+(Math.random()-.1)*bird.h*.45),-8,8,2.4);shake=Math.max(shake,.25)}
-    if(bird.up&&bird.arrived!==true&&Math.abs(bird.target-bird.y)<.6){bird.arrived=true;boom(0,bird.y+bird.h*.25,-6,34,4);boom(-6,bird.y,-6,14,3);boom(6,bird.y,-6,14,3);shake=.7;flash=1}
+    if(bird.up&&bird.arrived!==true&&Math.abs(bird.target-bird.y)<1){bird.arrived=true;boom(0,bird.y+bird.h*.25,-6,34,4);boom(-6,bird.y,-6,14,3);boom(6,bird.y,-6,14,3);shake=.7;flash=1}
     if(!bird.up)bird.arrived=false;
+    flagTick();
   }
 
   // where each copy goes inside its slice of the table (up to 5 shown per helper)
@@ -679,7 +759,7 @@ const Stage=(()=>{
   const slots=B.map(()=>[]);
   let clock=0,hopAt=-9,spinBoost=0,loaded=false;
   function add(i,k){
-    const [r,f]=SPOTS[k],a=(i+.5)*SECT+f*SECT,m=MAKE[B[i].id](),wrap=new T.Group();
+    const [r,f]=SPOTS[k],a=(i+.5)*SECT+f*SECT,m=(usa?MAKE_USA:MAKE)[B[i].id](),wrap=new T.Group();
     const sh=new T.Mesh(G.blob,MT.shadow);sh.rotation.x=-Math.PI/2;sh.scale.setScalar(.62);sh.position.y=.01;
     wrap.add(sh,m);wrap.position.set(Math.sin(a)*r,TOP,Math.cos(a)*r);wrap.rotation.y=a+Math.PI;
     wrap.userData={m,born:clock,ph:Math.random()*6,r};wrap.scale.setScalar(.001);world.add(wrap);slots[i].push(wrap);
@@ -729,12 +809,87 @@ const Stage=(()=>{
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return{sync,hop(){hopAt=clock},burst(){hopAt=clock;spinBoost=2.5;boom(0,2.5,0,14,.9);flash=.8}};
+  function setTheme(on){
+    usa=on;
+    const go=()=>{slots.forEach(list=>{while(list.length)world.remove(list.pop())});loaded=false;sync();boom(0,2,0,40,3,on?0:.1);flash=1;shake=.6;spinBoost=3};
+    if(on){makeFlags();loadTex('flag.png',tx=>{flagTex=tx;go()});showBirdTex('eagle.png')}else{go();showBirdTex($('bird').getAttribute('src'))}
+  }
+  return{sync,setTheme,hop(){hopAt=clock},burst(){hopAt=clock;spinBoost=2.5;boom(0,2.5,0,14,.9);flash=.8}};
 })();
+
+// ---- America mode: type A-M-E-R-I-C-A, lasts 5 minutes
+const USA_B={
+  dreidel:['Root beer float','Fizzy, foamy and patriotic','<path d="M10 10h12l-2 18h-8z"/><path d="M9 10c0-4 14-4 14 0"/><path d="M19 3l-2 7"/>'],
+  challah:['Apple pie','As American as it gets','<path d="M4 18h24l-3 8H7z"/><path d="M4 18c2-6 22-6 24 0"/><path d="M10 15l4 3M16 14v4M22 15l-4 3"/>'],
+  latke:['Hot dog stand','Ballpark classics','<path d="M5 18c0-3 3-5 11-5s11 2 11 5-3 5-11 5-11-2-11-5z"/><path d="M3 16c4-2 22-2 26 0"/><path d="M9 16c2 1 4-1 6 0s4-1 6 0"/>'],
+  falafel:['Burger grill','Flame-grilled freedom','<path d="M5 14c0-6 22-6 22 0z"/><path d="M4 18h24M5 22h22"/><path d="M6 25c0 2 20 2 20 0"/>'],
+  klezmer:['Marching band','Drums and brass on parade','<ellipse cx="16" cy="13" rx="10" ry="4"/><path d="M6 13v9c0 2 20 2 20 0v-9"/><path d="M6 15l20 6M26 15L6 21"/><path d="M10 3l4 8M24 3l-4 8"/>'],
+  shuk:['Pickup truck','Built tough, runs on freedom','<path d="M3 20v-6h14v6M17 14h5l4 4v2"/><path d="M3 20h24"/><circle cx="9" cy="23" r="3"/><circle cx="22" cy="23" r="3"/><path d="M17 14v-4h-6"/>'],
+  hora:['Line dance',"Boot-scootin' all night",'<circle cx="8" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><circle cx="24" cy="10" r="2"/><path d="M8 13v8M16 13v8M24 13v8M5 7h6M13 7h6M21 7h6M6 27l2-6 2 6M14 27l2-6 2 6M22 27l2-6 2 6"/>'],
+  kibbutz:['Cornfield','Amber waves of grain','<path d="M10 28V8M22 28V10M16 28V5"/><path d="M16 12c3-1 4-4 4-6-3 1-4 3-4 6zM10 14c-3-1-4-4-4-6 3 1 4 3 4 6zM22 16c3-1 4-4 4-6-3 1-4 3-4 6z"/>'],
+  menorah:['Fireworks show',"The rockets' red glare",'<path d="M16 16v13"/><path d="M16 3v5M16 16l-6-6M16 16l6-6M9 16H4M23 16h5M11 21l-3 3M21 21l3 3"/><circle cx="16" cy="12" r="1.5"/>'],
+  purim:['Shooting range','Rifles, targets and good aim','<circle cx="24" cy="10" r="5"/><circle cx="24" cy="10" r="2"/><path d="M3 23h7l2-2h7v2h-5l-1 2H6l-3 3z"/><path d="M19 21h4"/>'],
+  deadsea:['Bald eagle nest','Majestic and watchful','<path d="M3 14c5-1 8 1 10 4 1-5 5-8 9-8l4 2-3 1c0 6-4 10-10 10-3 0-6-1-8-3l4-1c-3-1-5-3-6-5z"/>'],
+  beach:['Monster truck rally','Crushing cars for the crowd','<path d="M6 16h20v-5H14l-3 5"/><circle cx="9" cy="23" r="5"/><circle cx="23" cy="23" r="5"/>'],
+  mitzvah:['Fourth of July party','Flags, grills and fireworks','<path d="M6 29V3"/><path d="M6 4h20v12H6"/><path d="M6 8h20M6 12h20"/><path d="M6 4h8v6H6"/>'],
+};
+const NEWS_USA=[
+  [()=>true,'Freedom levels: maximum.'],
+  [()=>true,'Bald eagle spotted judging the test from a flagpole.'],
+  [()=>true,'Marching band refuses to stop playing Yankee Doodle.'],
+  [()=>true,'Root beer float shortage narrowly avoided.'],
+  [()=>true,'Apple pie cooling on every windowsill in town.'],
+  [()=>true,'Pickup truck tailgate party now three counties long.'],
+  [()=>true,'Fireworks so bright the neighbors put on sunglasses.'],
+  [()=>true,'Monster truck rally crushes its 400th car today.'],
+  [()=>true,'Line dance at the county fair hits 1,000 people.'],
+  [()=>true,'Corn grows two feet overnight. Farmers just shrug.'],
+  [()=>true,'Shooting range reports a new bullseye record.'],
+  [()=>true,'Hot dog eating contest ends in a tie. Rematch at noon.'],
+];
+function setUSA(on){
+  usaOn=on;document.body.classList.toggle('usa',on);
+  SHAPE=on?STAR5:HEX;COLORS=on?COLORS_USA:COLORS_JEW;drawDecor();
+  $('stars').querySelectorAll('.thrown').forEach(e=>e.remove());
+  document.querySelectorAll('#praise path,#cur path,#lucky path').forEach(p=>p.setAttribute('d',SHAPE));
+  document.querySelector('.lbl').textContent=on?'★ FREEDOM':'✡ MAZEL';
+  items.forEach((el,i)=>{const b=B[i],u=USA_B[b.id];el.querySelector('.nm').textContent=on?u[0]:b.n;el.querySelector('.dsc').textContent=on?u[1]:b.d;el.querySelector('.ico svg').innerHTML=on?u[2]:ICON[b.id]});
+  $('bird').src=on?'eagle.png':'bird.jpg';
+  upKey='';REF.forEach(r=>r.c._t=null);update();news();
+  Stage.setTheme(on);usaMusic(on);
+}
+function usaTick(){
+  if(!usaOn)return;const left=usaEnd-Date.now();
+  if(left<=0){usaEnd=0;s.usaEnd=0;setUSA(false);toast('USA mode is over. Back to normal');return}
+  const m=Math.floor(left/60000),sec=Math.floor(left/1000)%60;$('usaChip').textContent=`USA MODE ${m}:${String(sec).padStart(2,'0')}`;
+}
+// marching band "Yankee Doodle" made with the browser's own synth (the tune is centuries old)
+const YD='C5 C5 D5 E5 C5 E5 D5 G4 C5 C5 D5 E5 C5 - B4 - C5 C5 D5 E5 F5 E5 D5 C5 B4 G4 A4 B4 C5 - C5 - A4 B4 A4 G4 A4 B4 C5 - G4 A4 G4 F4 E4 - G4 - A4 B4 A4 G4 A4 B4 C5 A4 G4 C5 B4 D5 C5 - C5 -'.split(' ');
+const YDB='C G C G C F G C F C G C F F G C'.split(' ');
+const hz=n=>{const m=/^([A-G])(\d)$/.exec(n),st={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]];return 440*2**((12*(+m[2]+1)+st-69)/12)};
+let usaBus=null,usaTimer=0,usaStep=0,usaNext=0,noise=null,songWasPlaying=false;
+function tone(type,f,t0,dur,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(usaBus);o.start(t0);o.stop(t0+dur+.02)}
+function hit(t0,dur,vol,freq,q){const src=ctx.createBufferSource();src.buffer=noise;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=ctx.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);src.connect(f).connect(g).connect(usaBus);src.start(t0);src.stop(t0+dur+.02)}
+function usaMusic(on){
+  if(!ctx)return;
+  clearInterval(usaTimer);
+  if(!on){usaTimer=0;if(usaBus){usaBus.gain.setTargetAtTime(0,ctx.currentTime,.05)}song.play().catch(()=>{});return}
+  song.pause();
+  if(!usaBus){usaBus=ctx.createGain();usaBus.connect(ctx.destination);noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  usaBus.gain.setTargetAtTime(document.body.classList.contains('disco')?1:QUIET*3,ctx.currentTime,.05);
+  const STEP=.19;usaStep=0;usaNext=ctx.currentTime+.1;
+  usaTimer=setInterval(()=>{while(usaNext<ctx.currentTime+.25){const i=usaStep%YD.length,n=YD[i],t0=usaNext;
+    if(n!=='-'){let len=1;while(YD[(i+len)%YD.length]==='-')len++;tone('square',hz(n),t0,STEP*len*.9,.09);tone('triangle',hz(n)/2,t0,STEP*len*.8,.05)}
+    if(i%4===0){const root=YDB[(i/4)%YDB.length];tone('triangle',hz(root+'3')/2,t0,STEP*3.5,.22);hit(t0,.12,.9,120,1)}
+    if(i%4===2)hit(t0,.14,.5,1800,.8);
+    hit(t0,.03,.12,8000,1);
+    usaStep++;usaNext+=STEP}},40);
+}
+const _setVol=setVol;setVol=v=>{_setVol(v);if(usaBus&&usaOn)usaBus.gain.setTargetAtTime(v>QUIET?1:QUIET*3,ctx.currentTime,.05)};
 
 // ---- loop + saving
 let last=performance.now(),ticks=0;
-setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;earn(pps()*dt);update();if(++ticks%5===0){checkAch();renderChai()}},100);
+setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;earn(pps()*dt);update();if(++ticks%5===0){checkAch();renderChai();usaTick()}},100);
 setInterval(save,5000);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
@@ -751,6 +906,7 @@ document.addEventListener('mouseleave',()=>document.documentElement.classList.re
 
 $('tabAch').textContent=`Trophies ${s.ach.length}/${A.length}`;
 update();checkAch();
+if(s.usaEnd>Date.now()){usaEnd=s.usaEnd;setUSA(true)}
 }
 </script>
 </body>
