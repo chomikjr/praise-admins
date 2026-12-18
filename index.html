@@ -600,6 +600,7 @@ addEventListener('keydown',e=>{
   typed=(typed+e.key.toLowerCase()).slice(-8);
   if(typed.endsWith('bird')){typed='';s.secret++;openBird()}
   else if(typed.endsWith('yahu')){typed='';s.secret++;if(usaOn){usaEnd=0;s.usaEnd=0;setUSA(false);toast('Back to normal')}else{usaEnd=Date.now()+300000;s.usaEnd=usaEnd;setUSA(true);toast('USA MODE! 5 minutes of freedom')}save()}
+  else if(typed.endsWith('reset')){typed='';confirmBox('Reset everything? Mazel, helpers, upgrades, trophies and chai will all be gone.','Reset',()=>{if(usaOn){usaEnd=0;setUSA(false)}s=fresh();frenzyEnd=0;upKey='';save();update();renderAch();renderChai();$('tabAch').textContent=`Trophies 0/${A.length}`;toast('Fresh start')})}
   else if(typed.endsWith('israel')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
 });
 
