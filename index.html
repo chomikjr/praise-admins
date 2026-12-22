@@ -21,6 +21,40 @@ body.usa #praise{background:radial-gradient(circle at 34% 28%,#ffffff,#e9edf7 40
 body.usa #praise path{stroke:#b22234;fill:rgb(178 34 52/.15)}
 body.usa #mz{background-image:linear-gradient(180deg,#ffffff,#ff6b6b 55%,#b22234)}
 body.usa .ico{color:#ff6b6b;border-color:rgb(255 107 107/.5);background:radial-gradient(circle at 35% 30%,rgb(77 125 255/.35),rgb(178 34 52/.12))}
+  #boost{background:linear-gradient(90deg,#1f9d55,#3ddc84);border-color:#b8ffd6;color:#05250f}
+#boost[hidden]{display:none}
+.adrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.adbtn{position:relative;text-align:left;padding:10px 10px 10px 12px;border-radius:12px;border:2px solid #3ddc84;background:linear-gradient(135deg,rgb(61 220 132/.18),rgb(61 220 132/.05));display:grid;gap:1px}
+.adbtn b{font-size:15px}.adbtn small{font-size:12px;color:var(--muted)}
+.adbtn i,#banner i,.adtop i{font-style:normal;font-weight:800;font-size:10px;letter-spacing:.08em;padding:1px 5px;border-radius:4px;background:#ffd23f;color:#0a2a6b;width:max-content}
+.adbtn:hover{background:rgb(61 220 132/.25)}
+#banner{position:sticky;bottom:-18px;z-index:2;display:grid;grid-template-columns:auto 54px minmax(0,1fr);align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:2px solid rgb(255 255 255/.25);text-align:left;color:#fff;transition:background .4s}
+#banner .bico{width:54px;height:54px;border-radius:10px;background:rgb(255 255 255/.2);display:grid;place-items:center}
+#banner .bico svg,.adico svg{width:70%;height:70%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#banner b{display:block;font:400 17px/1.1 Bungee,Impact,sans-serif}#banner small{display:block;font-size:12px;opacity:.9}
+#banner.swap .btxt,#banner.swap .bico{animation:bswap .5s ease}
+@keyframes bswap{from{opacity:0;transform:translateY(8px)}}
+#adModal{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgb(0 0 0/.82);padding:16px}
+#adModal.on{display:grid}
+.adcard{width:min(640px,100%);display:grid;gap:10px}
+.adtop{display:flex;align-items:center;gap:10px;color:#fff;font-size:14px}
+#adWhy{flex:1;color:#cfe}
+#adTimer{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:3px solid #ffd23f;font-weight:800;color:#ffd23f}
+.adscreen{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;color:#fff;padding:20px}
+.adscreen::before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(rgb(255 255 255/.07) 0 15deg,transparent 15deg 30deg);animation:spin 20s linear infinite}
+.adscreen>*{position:relative}
+.adico{width:clamp(70px,16vw,120px);height:clamp(70px,16vw,120px);border-radius:24px;background:rgb(255 255 255/.18);display:grid;place-items:center;animation:adpop .6s cubic-bezier(.2,.8,.3,1.4) both,adbob 1.4s ease-in-out .6s infinite alternate}
+.adbrand{font:400 clamp(26px,5vw,44px)/1 Bungee,Impact,sans-serif;animation:adin .5s ease .5s both}
+.adline{margin:0;font-size:clamp(15px,2.4vw,19px);font-weight:600;max-width:30ch;animation:adin .5s ease 1.6s both}
+.adprice{font:400 clamp(16px,2.6vw,22px) Bungee,Impact,sans-serif;background:#ffd23f;color:#0a2a6b;padding:4px 14px;border-radius:999px;transform:rotate(-4deg);animation:adin .4s cubic-bezier(.2,.8,.3,1.6) 3.2s both}
+.adfine{font-size:11px;opacity:.75;animation:adin .5s ease 5s both}
+@keyframes adpop{from{transform:scale(0) rotate(-30deg)}}
+@keyframes adbob{to{transform:translateY(-8px) rotate(4deg)}}
+@keyframes adin{from{opacity:0;transform:translateY(14px)}}
+.adbar{height:6px;border-radius:9px;background:rgb(255 255 255/.15);overflow:hidden}
+#adProg{display:block;height:100%;width:0;background:#ffd23f}
+#adClose{justify-self:end;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid rgb(255 255 255/.5);background:none;color:#fff;font-weight:700}
+#adClose.ready{background:#3ddc84;border-color:#3ddc84;color:#05250f}
 #usaChip{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;display:none;padding:6px 16px;border-radius:999px;font:400 15px Bungee,Impact,sans-serif;color:#fff;background:linear-gradient(90deg,#b22234,#3c3b6e);border:2px solid #fff;box-shadow:0 4px 14px rgb(0 0 0/.4)}
 body.usa #usaChip{display:block}
 @media(max-width:800px){#usaChip{top:auto;bottom:calc(44dvh + 10px);font-size:13px}}
@@ -88,7 +122,7 @@ h1{margin:0;font:400 clamp(30px,6vw,76px)/1.05 Bungee,Impact,sans-serif;max-widt
   <div id="stars" aria-hidden="true"></div>
   <h1>Praise admins for luck on test</h1>
   <p id="ticker" aria-live="off"></p>
-  <div class="bank"><b id="mz">0</b><span class="lbl">✡ MAZEL</span><div class="chips"><span><b id="rps">0</b> per second</span><span><b id="rpc">1</b> per praise</span><span id="frz" hidden>FRENZY 7×</span></div></div>
+  <div class="bank"><b id="mz">0</b><span class="lbl">✡ MAZEL</span><div class="chips"><span><b id="rps">0</b> per second</span><span><b id="rpc">1</b> per praise</span><span id="boost" hidden>2× BOOST</span></div></div>
   <div class="pwrap"><button id="praise" type="button" aria-label="Praise"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z"/></svg><span>Praise</span></button><span id="combo" aria-hidden="true"></span></div>
   <p id="hint">Tap anywhere to start the music</p>
 </main>
@@ -159,7 +193,7 @@ aside h2:first-child{margin-top:0}
 </style>
 <aside aria-label="Game panel">
   <div class="tabs" role="tablist"><button class="tab" type="button" role="tab" data-p="p-shop" aria-selected="true">Shop</button><button class="tab" type="button" role="tab" data-p="p-ach" aria-selected="false" id="tabAch">Trophies</button><button class="tab" type="button" role="tab" data-p="p-chai" aria-selected="false" id="tabChai">L'chaim</button></div>
-  <div class="panel" id="p-shop">
+      <div class="adrow"><button class="adbtn" type="button" data-ad="boost"><i>AD</i><b>2× mazel</b><small id="boostLbl">Watch for 5 minutes of double</small></button><button class="adbtn" type="button" data-ad="upgrade"><i>AD</i><b>Free upgrade</b><small>Watch to get one free</small></button></div>
     <h2>Upgrades</h2>
     <div class="ups" id="ups"></div>
     <h2>Helpers</h2>
@@ -177,7 +211,7 @@ aside h2:first-child{margin-top:0}
     <p id="chaiNext" class="note"></p>
     <button id="celebrate" type="button">L'chaim! Celebrate</button>
   </div>
-  <div class="stats"><span id="stats"></span><button id="sfx" type="button">Sound effects: on</button><button id="reset" type="button">Reset game</button></div>
+  <button id="banner" type="button" aria-label="Advertisement"><i>AD</i><span class="bico"></span><span class="btxt"><b></b><small></small></span></button><button id="sfx" type="button">Sound effects: on</button><button id="reset" type="button">Reset game</button></div>
 </aside>
 </div>
 
@@ -221,7 +255,12 @@ aside h2:first-child{margin-top:0}
 </style>
 <button id="calm" type="button">Calm down</button>
 <button id="lucky" type="button" aria-label="Golden star bonus"><svg viewBox="-50 -50 100 100"><path d="M0,-44 L38.1,22 L-38.1,22Z M0,44 L-38.1,-22 L38.1,-22Z"/></svg></button>
-<div id="toast" role="status"></div>
+<div id="adModal" role="dialog" aria-modal="true" aria-label="Advertisement"><div class="adcard">
+  <div class="adtop"><i>AD</i><span id="adWhy"></span><span id="adTimer" aria-live="off">10</span></div>
+  <div class="adscreen" id="adScreen"><div class="adico"></div><b class="adbrand"></b><p class="adline"></p><span class="adprice"></span><small class="adfine"></small></div>
+  <div class="adbar"><i id="adProg"></i></div>
+  <button id="adClose" type="button">Skip (no reward)</button>
+</div></div>
 <div id="usaChip" aria-live="off">USA MODE 5:00</div>
 <div id="trophy" role="status"><span>Trophy unlocked</span><b></b><small></small></div>
 <div id="bird-menu" role="dialog" aria-modal="true" aria-labelledby="bmTitle"><form id="bmForm">
@@ -329,7 +368,7 @@ const ABY=Object.fromEntries(A.map(a=>[a.id,a]));
 // ---- state (saves by helper id, so adding helpers never breaks old saves)
 const KEY='praiseAdminsClicker2',OLD='praiseAdminsClicker1';
 const OLD_ORDER=['dreidel','challah','latke','klezmer','hora','menorah','purim','mitzvah'];
-const fresh=()=>({m:0,total:0,clicks:0,gold:0,bonus:0,chai:0,celebrations:0,frenzies:0,crits:0,maxCombo:0,secret:0,inf:false,b:{},u:[],ach:[],t:Date.now()});
+const fresh=()=>({boostEnd:0,adsWatched:0,m:0,total:0,clicks:0,gold:0,bonus:0,chai:0,celebrations:0,frenzies:0,crits:0,maxCombo:0,secret:0,inf:false,b:{},u:[],ach:[],t:Date.now()});
 let s=fresh();
 function load(){
   try{
@@ -341,7 +380,7 @@ function load(){
       s={...fresh(),...raw};s.b={};for(const b of B)s.b[b.id]=Math.max(0,Math.floor(+(raw.b||{})[b.id]||0));
       s.u=(Array.isArray(raw.u)?raw.u:[]).filter(id=>UBY[id]);s.ach=(Array.isArray(raw.ach)?raw.ach:[]).filter(id=>ABY[id]);
       s.m=s.inf?Infinity:Math.max(0,+raw.m||0);s.total=Math.max(0,+raw.total||0);
-      for(const k of['clicks','gold','bonus','chai','celebrations','frenzies','crits','maxCombo','secret'])s[k]=Math.max(0,+raw[k]||0);
+      for(const k of['clicks','gold','bonus','chai','celebrations','frenzies','crits','maxCombo','secret','boostEnd','adsWatched'])s[k]=Math.max(0,+raw[k]||0);
     }
   }catch(e){}
 }
@@ -356,10 +395,11 @@ const count=k=>s.u.filter(id=>UBY[id].k===k).length;
 const frenzyOn=()=>Date.now()<frenzyEnd;
 const globalMul=()=>(1+0.18*s.chai)*(1+0.01*s.ach.length);
 const basePps=()=>(B.reduce((a,b)=>a+own(b.id)*b.p*2**count('b:'+b.id),0)+(+s.bonus||0))*globalMul();
-const pps=()=>basePps()*(frenzyOn()?7:1);
+const boostMul=()=>Date.now()<(s.boostEnd||0)?2:1;
+const pps=()=>basePps()*(frenzyOn()?7:1)*boostMul();
 const comboCap=()=>has('rhythm')?100:50;
 const comboMul=()=>1+Math.min(combo,comboCap())*0.02;
-const perClick=()=>(2**count('click')+(has('mazeltov')?0.03*basePps():0))*(1+0.18*s.chai)*(frenzyOn()?2:1);
+const perClick=()=>(2**count('click')+(has('mazeltov')?0.03*basePps():0))*(1+0.18*s.chai)*(frenzyOn()?2:1)*boostMul();
 const critChance=()=>has('pomegranate')?0.08:0.04;
 // buying several at once
 let buyMode='1';
@@ -396,7 +436,7 @@ $('buybar').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   $('buybar').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $('buyCustom').hidden=buyMode!=='custom';if(buyMode==='custom')$('buyCustom').focus();update()});
 $('buyCustom').addEventListener('input',update);
-let upKey='';
+let upKey=null;
 function renderUps(){
   const list=U.filter(u=>!has(u.id)&&u.req(s)).sort((a,b)=>a.c-b.c);
   const key=list.map(u=>u.id).join();
@@ -433,7 +473,7 @@ function renderChai(){
 $('celebrate').onclick=()=>{const n=chaiAvailable();if(n<1)return;
   confirmBox(`Throw a celebration? You get +${fmt(n)} chai, a permanent +${fmt(n*18)}% boost. Your mazel, helpers and upgrades reset. Trophies and chai stay.`,'Celebrate!',()=>{
     const keep={total:s.total,clicks:s.clicks,gold:s.gold,chai:s.chai+n,celebrations:s.celebrations+1,frenzies:s.frenzies,crits:s.crits,maxCombo:s.maxCombo,secret:s.secret,ach:s.ach};
-    s={...fresh(),...keep};frenzyEnd=0;upKey='';save();
+    s={...fresh(),...keep};frenzyEnd=0;upKey=null;save();
     for(let k=0;k<24;k++)setTimeout(()=>throwStar(innerWidth/2,innerHeight/2),k*40);
     toast(`L'chaim! +${fmt(n)} chai`);update();renderChai();});
 };
@@ -509,7 +549,7 @@ $('calm').addEventListener('click',()=>{document.body.classList.remove('disco');
 addEventListener('keydown',e=>{
   if(e.code!=='Space'||e.repeat)return;
   if(e.target.closest&&e.target.closest('input,textarea'))return;
-  if($('bird-menu').classList.contains('on')||$('dlg').classList.contains('on'))return;
+  if($('bird-menu').classList.contains('on')||$('dlg').classList.contains('on')||$('adModal').classList.contains('on'))return;
   e.preventDefault();
   $('praise').click();
 });
@@ -567,7 +607,7 @@ let onYes=null;
 function confirmBox(text,yesLabel,fn){$('dlgText').textContent=text;$('yes').textContent=yesLabel;onYes=fn;$('dlg').classList.add('on');$('no').focus()}
 $('yes').onclick=()=>{$('dlg').classList.remove('on');if(onYes)onYes();onYes=null};
 $('no').onclick=()=>{$('dlg').classList.remove('on');onYes=null};
-$('reset').onclick=()=>confirmBox('Reset everything? Mazel, helpers, upgrades, trophies and chai will all be gone.','Reset',()=>{s=fresh();frenzyEnd=0;upKey='';save();update();renderAch();renderChai();$('tabAch').textContent=`Trophies 0/${A.length}`;toast('Fresh start')});
+$('reset').onclick=()=>confirmBox('Reset everything? Mazel, helpers, upgrades, trophies and chai will all be gone.','Reset',()=>{s=fresh();frenzyEnd=0;upKey=null;save();update();renderAch();renderChai();$('tabAch').textContent=`Trophies 0/${A.length}`;toast('Fresh start')});
 
 // ---- secret "Bird" menu: type B-I-R-D anywhere (not in a text box)
 const BM=$('bird-menu');
@@ -587,20 +627,20 @@ $('bmForm').addEventListener('submit',e=>{
   s.total=Math.max(num('bm-total'),s.m);
   $('bm-b').querySelectorAll('input').forEach(el=>s.b[el.dataset.b]=Math.max(0,Math.floor(+el.value||0)));
   s.u=[...$('bm-u').querySelectorAll('input:checked')].map(el=>el.dataset.u);
-  upKey='';update();save();BM.classList.remove('on');toast('Bird mode applied');
+  upKey=null;update();save();BM.classList.remove('on');toast('Bird mode applied');
 });
 $('bm-all').onclick=()=>$('bm-u').querySelectorAll('input').forEach(el=>el.checked=true);
 $('bm-none').onclick=()=>$('bm-u').querySelectorAll('input').forEach(el=>el.checked=false);
 $('bm-close').onclick=()=>BM.classList.remove('on');
 let typed='';
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){BM.classList.remove('on');$('dlg').classList.remove('on');return}
+  if($('adModal').classList.contains('on'))return;
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   if(e.key.length!==1)return;
   typed=(typed+e.key.toLowerCase()).slice(-8);
   if(typed.endsWith('bird')){typed='';s.secret++;openBird()}
   else if(typed.endsWith('yahu')){typed='';s.secret++;if(usaOn){usaEnd=0;s.usaEnd=0;setUSA(false);toast('Back to normal')}else{usaEnd=Date.now()+300000;s.usaEnd=usaEnd;setUSA(true);toast('USA MODE! 5 minutes of freedom')}save()}
-  else if(typed.endsWith('reset')){typed='';confirmBox('Reset everything? Mazel, helpers, upgrades, trophies and chai will all be gone.','Reset',()=>{if(usaOn){usaEnd=0;setUSA(false)}s=fresh();frenzyEnd=0;upKey='';save();update();renderAch();renderChai();$('tabAch').textContent=`Trophies 0/${A.length}`;toast('Fresh start')})}
+  else if(typed.endsWith('reset')){typed='';confirmBox('Reset everything? Mazel, helpers, upgrades, trophies and chai will all be gone.','Reset',()=>{if(usaOn){usaEnd=0;setUSA(false)}s=fresh();frenzyEnd=0;upKey=null;save();update();renderAch();renderChai();$('tabAch').textContent=`Trophies 0/${A.length}`;toast('Fresh start')})}
   else if(typed.endsWith('israel')){typed='';s.secret++;s.inf=!s.inf;s.m=s.inf?Infinity:0;save();update();toast(s.inf?'Mazel tov! Infinite mazel':'Infinite mazel off')}
 });
 
@@ -864,7 +904,7 @@ function setUSA(on){
   document.querySelector('.lbl').textContent=on?'★ FREEDOM':'✡ MAZEL';
   items.forEach((el,i)=>{const b=B[i],u=USA_B[b.id];el.querySelector('.nm').textContent=on?u[0]:b.n;el.querySelector('.dsc').textContent=on?u[1]:b.d;el.querySelector('.ico svg').innerHTML=on?u[2]:ICON[b.id]});
   $('bird').src=on?'eagle.jpeg':'netanyahu.gif';
-  upKey='';REF.forEach(r=>r.c._t=null);update();news();
+  upKey=null;REF.forEach(r=>r.c._t=null);update();news();
   Stage.setTheme(on);usaMusic(on);
 }
 function usaTick(){
@@ -897,8 +937,59 @@ function usaMusic(on){
 const _setVol=setVol;setVol=v=>{_setVol(v);if(usaBus&&usaOn)usaBus.gain.setTargetAtTime(v>QUIET?1:QUIET*3,ctx.currentTime,.05)};
 
 // ---- loop + saving
+  // ---- pretend ads (made-up products, no real ad network): rewarded "videos" + a rotating banner
+const ADS=[
+  {brand:'Dreidel Pro 3000',line:'Spins for three whole minutes. Now in gold.',price:'Only 18 mazel',fine:'Gimel not guaranteed.',bg:'linear-gradient(135deg,#1e4fd8,#0a2a6b)',ico:'dreidel'},
+  {brand:'Latke Express',line:'Hot, crispy latkes at your door in 18 minutes or they are free.',price:'Free applesauce!',fine:'Sour cream sold separately.',bg:'linear-gradient(135deg,#e0841a,#8a3b0b)',ico:'latke'},
+  {brand:'Mazel Cola',line:'The fizzy drink that tastes like good luck.',price:'Now 2× the bubbles',fine:'Does not actually contain luck.',bg:'linear-gradient(135deg,#d23c2c,#6b0f0f)',ico:'shuk'},
+  {brand:'Shofar Lessons',line:'Be the loudest one at every holiday. Neighbors love it.*',price:'First blast free',fine:'*Neighbors may not love it.',bg:'linear-gradient(135deg,#7b4bd6,#2b1260)',ico:'klezmer'},
+  {brand:'Hora Dance Academy',line:'Learn to lift chairs safely. Graduates go higher.',price:'Sign up today',fine:'Chairs not included.',bg:'linear-gradient(135deg,#1f9d55,#0b3d22)',ico:'hora'},
+  {brand:'Laser Eye Drops',line:'See the test answers clearly. Approved by one parakeet.',price:'Pew pew!',fine:'Does not show test answers.',bg:'linear-gradient(135deg,#ff2d6b,#5a0a2a)',ico:'menorah'},
+  {brand:'Falafel Rocket',line:'The crispiest falafel this side of the Dead Sea.',price:'Extra tahini',fine:'Rocket does not fly.',bg:'linear-gradient(135deg,#c98a1f,#4a2e08)',ico:'falafel'},
+];
+const adIco=a=>`<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[a.ico]}</svg>`;
+let adTimer=0,adKind='',adLeft=0;
+const AD_SECONDS=10;
+function playAd(kind){
+  if($('adModal').classList.contains('on'))return;
+  adKind=kind;adLeft=AD_SECONDS;const a=ADS[Math.random()*ADS.length|0],sc=$('adScreen');
+  sc.style.background=a.bg;sc.querySelector('.adico').innerHTML=adIco(a);sc.querySelector('.adbrand').textContent=a.brand;
+  sc.querySelector('.adline').textContent=a.line;sc.querySelector('.adprice').textContent=a.price;sc.querySelector('.adfine').textContent=a.fine;
+  [...sc.children].forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''});
+  $('adWhy').textContent=kind==='boost'?'Reward: 2× mazel for 5 minutes':'Reward: a free upgrade';
+  $('adTimer').textContent=adLeft;$('adProg').style.width='0%';$('adClose').textContent='Skip (no reward)';$('adClose').classList.remove('ready');
+  $('adModal').classList.add('on');$('adClose').focus();
+  setVol(QUIET*.4);
+  const t0=Date.now();clearInterval(adTimer);
+  adTimer=setInterval(()=>{const el=(Date.now()-t0)/1000;adLeft=Math.max(0,Math.ceil(AD_SECONDS-el));$('adTimer').textContent=adLeft||'✓';
+    $('adProg').style.width=Math.min(100,el/AD_SECONDS*100)+'%';
+    if(el>=AD_SECONDS){clearInterval(adTimer);$('adClose').textContent='Collect reward';$('adClose').classList.add('ready')}},100);
+}
+function closeAd(){clearInterval(adTimer);const done=adLeft<=0;$('adModal').classList.remove('on');
+  setVol(document.body.classList.contains('disco')?1:QUIET);
+  if(done)giveReward(adKind);else toast('Ad skipped, no reward');}
+function giveReward(kind){
+  s.adsWatched++;
+  if(kind==='boost'){const now=Date.now();s.boostEnd=Math.min(now+30*60000,Math.max(now,s.boostEnd||0)+5*60000);toast('2× mazel is on!');Stage.burst()}
+  else{const list=U.filter(u=>!has(u.id)&&u.req(s)).sort((a,b)=>a.c-b.c);
+    if(list.length){s.u.push(list[0].id);toast(`Free upgrade: ${list[0].n}!`)}
+    else{const g=Math.max(pps()*60,perClick()*50,100);earn(g);toast(`No upgrades to unlock yet, so here's +${fmt(g)} mazel`)}
+    Stage.burst()}
+  upKey=null;save();update();
+}
+$('adClose').onclick=closeAd;
+document.querySelectorAll('.adbtn').forEach(b=>b.onclick=()=>playAd(b.dataset.ad));
+let bannerI=Math.random()*ADS.length|0;
+function showBanner(){const a=ADS[bannerI++%ADS.length],b=$('banner');b.style.background=a.bg;b.querySelector('.bico').innerHTML=adIco(a);
+  b.querySelector('b').textContent=a.brand;b.querySelector('small').textContent=a.line;b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}
+showBanner();setInterval(showBanner,12000);
+$('banner').onclick=()=>toast("It's a pretend ad. Nothing to buy!");
+function boostTick(){const left=(s.boostEnd||0)-Date.now(),on=left>0,el=$('boost');
+  if(el.hidden===on)el.hidden=!on;
+  const txt=on?`2× BOOST ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`:'';if(el._t!==txt){el._t=txt;el.textContent=txt}
+  const lbl=on?'Watch again for +5 more minutes':'Watch for 5 minutes of double';const L=$('boostLbl');if(L._t!==lbl){L._t=lbl;L.textContent=lbl}}
 let last=performance.now(),ticks=0;
-setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;earn(pps()*dt);update();if(++ticks%5===0){checkAch();renderChai();usaTick()}},100);
+setInterval(()=>{const now=performance.now(),dt=Math.min(5,(now-last)/1000);last=now;earn(pps()*dt);update();boostTick();if(++ticks%5===0){checkAch();renderChai();usaTick()},100);
 setInterval(save,5000);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
